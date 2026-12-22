@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Credix – Gestão de Empréstimos</title>
+<meta name="claude:search" content="Sistema de gestão de empréstimos a juros. Cadastro de clientes, empréstimos com juros simples, compostos e tabela Price, parcelas, multa e mora por atraso, recebimentos, cobrança por WhatsApp, painel e simulador. Parecido com um app de caderneta de cobranças.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3f5f2;--card:#fff;--ink:#14231f;--mut:#5d6b66;--line:#dde3df;--ac:#1f6f5c;--acx:#fff;--bad:#b3261e;--gold:#a8741a;--ok:#1f6f5c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101815;--card:#18231f;--ink:#e8efeb;--mut:#9aaaa3;--line:#2a3a34;--ac:#4cc3a0;--acx:#0b1511;--bad:#ff8a80;--gold:#e0b25c;--ok:#4cc3a0}}
+:root[data-theme="dark"]{--bg:#101815;--card:#18231f;--ink:#e8efeb;--mut:#9aaaa3;--line:#2a3a34;--ac:#4cc3a0;--acx:#0b1511;--bad:#ff8a80;--gold:#e0b25c;--ok:#4cc3a0}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:14px 16px 0;max-width:1000px;margin:auto}h1{font:700 22px Georgia,serif;margin:0}h1 small{font:400 13px system-ui;color:var(--mut);margin-left:8px}
+nav{display:flex;gap:4px;overflow-x:auto;padding:12px 16px 0;max-width:1000px;margin:auto;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 12px;font:600 14px inherit;color:var(--mut);cursor:pointer;white-space:nowrap}
+nav button.on{color:var(--ac);border-color:var(--ac)}
+main{max-width:1000px;margin:auto;padding:16px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}.k span{font-size:12px;color:var(--mut)}.k b{display:block;font:700 19px Georgia,serif;margin-top:2px;font-variant-numeric:tabular-nums}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0 12px;flex-wrap:wrap}h2{font:700 17px Georgia,serif;margin:0}
+.w{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}th{font-size:12px;color:var(--mut);font-weight:600}tr:last-child td{border:0}
+button.b,a.b{background:var(--ac);color:var(--acx);border:0;border-radius:6px;padding:8px 13px;font:600 14px inherit;cursor:pointer;text-decoration:none;display:inline-block}
+button.s,a.s{background:none;color:var(--ac);border:1px solid var(--line);border-radius:6px;padding:5px 9px;font:600 13px inherit;cursor:pointer;text-decoration:none;display:inline-block}
+button.d{color:var(--bad)}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.t{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid currentColor}.t.ok{color:var(--ok)}.t.at{color:var(--bad)}.t.q{color:var(--mut)}
+#m{position:fixed;inset:0;background:#0009;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:16px;z-index:20}
+#m>div{background:var(--card);border-radius:10px;padding:16px;width:100%;max-width:640px;margin-top:20px}
+label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}input,select,textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+.r{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pv{background:var(--bg);border-radius:6px;padding:10px;margin-top:10px;font-variant-numeric:tabular-nums}
+.em{padding:24px;text-align:center;color:var(--mut)}.ac{display:flex;gap:6px;flex-wrap:wrap}
+:root{--bg:#eef4f1;--card:#fff;--ink:#0d2a22;--mut:#60766d;--line:#dbe6e1;--ac:#0a8f5b;--acx:#fff;--bad:#d93a3a;--gold:#b88a12;--ok:#0a8f5b;--sh:0 1px 2px #0d2a2210,0 6px 18px #0d2a220d}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#08130f;--card:#10221b;--ink:#e6f2ec;--mut:#8fa89d;--line:#1f362c;--ac:#2fd08a;--acx:#052016;--bad:#ff7a7a;--gold:#e8c35a;--ok:#2fd08a;--sh:0 1px 2px #0006}}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}h1,h2,.k b{font-family:inherit}
+header.top{max-width:none;margin:0;display:flex;justify-content:space-between;align-items:center;padding:16px max(16px,calc(50% - 484px));background:linear-gradient(120deg,#052a20,#0b5a41);color:#fff}
+.lg{display:flex;gap:12px;align-items:center}.mk{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#f3d27a,#c9a227);color:#3a2c00;display:grid;place-items:center;font:800 20px system-ui}
+header.top h1{font-size:19px;font-weight:800;letter-spacing:-.02em}header.top small{display:block;margin:0;color:#a9d6c3;font-size:12px}
+.bellb{position:relative;background:#ffffff1f;border:1px solid #ffffff33;border-radius:10px;width:42px;height:42px;font-size:18px;cursor:pointer;color:#fff}
+#bell{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;border-radius:99px;background:var(--bad);color:#fff;font:700 11px/20px system-ui;padding:0 5px}
+nav{max-width:none;margin:0;padding:0 max(8px,calc(50% - 492px));background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--sh);position:sticky;top:0;z-index:5}
+nav button{padding:14px;font-weight:600}nav button i{font-style:normal;background:var(--bad);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;margin-left:6px}
+.k{border:0;border-radius:14px;box-shadow:var(--sh);padding:16px;border-top:3px solid var(--ac)}.k b{font-size:22px;font-weight:800}
+.k.h{background:linear-gradient(135deg,#0a8f5b,#055c3b);color:#fff}.k.h span{color:#c8efdf}.k.r2{border-top-color:#3b82f6}.k.r3{border-top-color:var(--ok)}.k.r4{border-top-color:var(--bad)}.k.r5{border-top-color:#d4a73a}
+.w{border:0;border-radius:14px;box-shadow:var(--sh)}th{background:var(--bg);padding:11px 12px}td{padding:12px}tr:hover td{background:#0a8f5b0a}
+button.b,a.b{background:linear-gradient(135deg,#0fa468,#087a4d);color:#fff;border-radius:10px;padding:10px 16px;box-shadow:0 2px 8px #0a8f5b44}button.s,a.s{border-radius:8px}
+#m>div{border-radius:16px;box-shadow:0 20px 60px #0006}.t.wn{color:var(--gold)}
+.al{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:12px;margin-bottom:14px;cursor:pointer;font-weight:600;border:1px solid}
+.al.bad{background:#d93a3a14;color:var(--bad);border-color:#d93a3a55}.al.wn{background:#d4a73a1f;color:var(--gold);border-color:#d4a73a66}
+html:root:root{color-scheme:dark;--bg:#0b0b0c;--card:#151517;--ink:#f4f4f5;--mut:#8e8e96;--line:#26262b;--ac:#f5c518;--acx:#111;--bad:#ff5c5c;--gold:#f5c518;--ok:#4ade80;--sh:none}
+header.top{background:#000;border-bottom:1px solid var(--line)}header.top small{color:var(--mut)}
+.mk{background:none;border:2px solid #f5c518;color:#f5c518;border-radius:50%}
+nav{background:var(--bg)}nav button.on{color:#fff}
+.k,.k.r2,.k.r3,.k.r4,.k.r5{background:var(--card);border:1px solid var(--line);box-shadow:none}
+.k.h{background:linear-gradient(145deg,#3c3c42,#101012 62%);border:1px solid #3a3a40;color:#fff}.k.h span{color:#b9b9c0}
+.w{border:1px solid var(--line);box-shadow:none}th{background:#101012}tr:hover td{background:#ffffff08}
+button.b,a.b{background:var(--ac);color:#111;box-shadow:none;border-radius:99px}button.s,a.s{border-radius:99px;border-color:#34343b;color:var(--ink)}
+#m{background:#000c}#m>div{background:var(--card);border:1px solid var(--line)}
+.ct{max-height:300px;overflow:auto;background:var(--bg);padding:12px 14px;border-radius:10px;font-size:13px;line-height:1.55;margin:10px 0}.ct p{margin:0 0 8px}.ct ul{margin:0 0 8px;padding-left:18px}
+.sg{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px}.sg h3{margin:0 0 6px}.sg p{margin:10px 0 4px}.ev{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+</style>
+</head>
+<body>
+<header class="top"><div class="lg"><span class="mk">C</span><div><h1>Credix</h1><small>Gestão de empréstimos</small></div></div><div class="ac" style="align-items:center"><button class="s" id="pm" onclick="togglePM()">Ver como cliente</button><button class="bellb" onclick="go('a')" aria-label="Ver alertas de vencimento">🔔<span id="bell"></span></button></div></header>
+<nav id="nv"></nav>
+<main id="c"></main>
+<div id="m"></div>
+<script>
+let db={clients:[],loans:[]},T='p';
+try{const s=JSON.parse(localStorage.getItem('cad')||'null');if(s)db=s}catch(e){}
+const save=()=>{try{localStorage.setItem('cad',JSON.stringify(db))}catch(e){}};
+const $=s=>document.querySelector(s);
+const R=v=>(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const D=s=>s.split('-').reverse().join('/');
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const addP=(d,k,p)=>{const x=new Date(d+'T12:00:00');if(p=='m')x.setMonth(x.getMonth()+k);else x.setDate(x.getDate()+k*({w:7,q:15,d:1}[p]));return x.toISOString().slice(0,10)};
+const PN={m:'mensal',q:'quinzenal',w:'semanal',d:'diária'},TN={s:'Juros simples',c:'Juros compostos (juros sobre juros)',p:'Tabela Price (parcela fixa)'};
+function calc(P,i,n,t){i/=100;let tot,pm;if(t=='s'){tot=P*(1+i*n);pm=tot/n}else if(t=='c'){tot=P*Math.pow(1+i,n);pm=tot/n}else{pm=i?P*i/(1-Math.pow(1+i,-n)):P/n;tot=pm*n}return{tot,pm}}
+const rem=p=>Math.max(0,p.amt-p.paid);
+const late=(l,p)=>{const r=rem(p);if(r<.005||p.due>=today())return 0;const d=Math.floor((new Date(today())-new Date(p.due))/864e5);return r*l.multa/100+r*l.mora/100/30*d};
+const lstat=l=>l.released===false?'Aguardando liberação':l.parcels.every(p=>rem(p)<.005)?'Quitado':l.parcels.some(p=>rem(p)>=.005&&p.due<today())?'Atrasado':'Em dia';
+const tag=s=>`<span class="t ${s=='Quitado'?'q':s=='Atrasado'?'at':s=='Aguardando liberação'?'wn':'ok'}">${s}</span>`;
+const cl=id=>db.clients.find(c=>c.id==id)||{name:'(removido)'};
+const M=h=>{$('#m').innerHTML='<div>'+h+'</div>';$('#m').style.display='flex'};
+const X=()=>{$('#m').style.display='none'};
+$('#m').onclick=e=>{if(e.target.id=='m')X()};
+const F=(l,id,v='',t='text',x='')=>`<label for="${id}">${l}</label><input id="${id}" type="${t}" value="${esc(v)}" ${x}>`;
+const SEL=(l,id,o,v,x='')=>`<label for="${id}">${l}</label><select id="${id}" ${x}>${o.map(([k,n])=>`<option value="${k}" ${k==v?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
+const num=id=>parseFloat(($('#'+id).value||'0').replace(',','.'))||0;
+function wa(c,txt){const p=(c.phone||'').replace(/\D/g,'');return`https://wa.me/${p.length<=11?'55'+p:p}?text=${encodeURIComponent(txt)}`}
+
+const TABS=[['p','Painel'],['a','Alertas'],['q','Solicitações'],['c','Clientes'],['l','Empréstimos'],['s','Simulador'],['b','Backup']];
+function go(t){T=t;render()}
+function render(){if(PM)return portal();
+const N=nAl();$('#nv').innerHTML=TABS.map(([k,n])=>`<button class="${k==T?'on':''}" onclick="go('${k}')">${n}${k=='a'&&N?`<i>${N}</i>`:''}</button>`).join('');$('#bell').textContent=N;$('#bell').style.display=N?'':'none';
+$('#c').innerHTML={p:vPainel,a:vAlertas,q:vReq,c:vClientes,l:vLoans,s:vSim,b:vBackup}[T]()}
+
+function vPainel(){
+let a=0,rec=0,over=0,prof=0,cap=0,up=[];
+db.loans.forEach(l=>{if(l.released===false)return;if(lstat(l)!='Quitado')cap+=l.principal;prof+=l.total-l.principal;
+l.parcels.forEach(p=>{rec+=p.paid+(p.extra||0);const r=rem(p);a+=r;if(r>.005&&p.due<today())over+=r+late(l,p);
+if(r>.005&&p.due<=addP(today(),7,'d'))up.push({l,p})})});
+up.sort((x,y)=>x.p.due<y.p.due?-1:1);
+const k=(n,v,c='',x='')=>`<div class="k ${x}"><span>${n}</span><b style="color:${c}">${R(v)}</b></div>`;
+return`${banner()}${rqBanner()}<div class="g">${k('Capital na rua',cap,'','h')}${k('A receber (parcelas)',a,'','r2')}${k('Já recebido',rec,'var(--ok)','r3')}${k('Em atraso (com encargos)',over,'var(--bad)','r4')}${k('Lucro previsto (juros)',prof,'var(--gold)','r5')}</div>
+<div class="bar"><h2>Vencidas e a vencer em 7 dias</h2></div>
+<div class="w">${up.length?`<table><tr><th>Cliente</th><th>Parcela</th><th>Vencimento</th><th>Valor + encargos</th><th></th></tr>${up.map(({l,p})=>{const v=rem(p)+late(l,p),c=cl(l.cid),at=p.due<today();
+const msg=`Olá ${c.name}, tudo bem? Passando para lembrar da parcela ${p.n}/${l.parcels.length}, ${at?'vencida':'com vencimento'} em ${D(p.due)}, no valor de ${R(v)}.`;
+return`<tr><td>${esc(c.name)}</td><td>${p.n}/${l.parcels.length}</td><td style="color:${at?'var(--bad)':'inherit'}">${D(p.due)}${at?' (atrasada)':''}</td><td>${R(v)}</td><td class="ac"><button class="s" onclick="payForm('${l.id}',${p.n})">Receber</button>${c.phone?`<a class="s" target="_blank" rel="noopener" href="${wa(c,msg)}">Cobrar no WhatsApp</a>`:''}</td></tr>`}).join('')}</table>`:'<div class="em">Nenhuma parcela vencendo. Cadastre um empréstimo para começar.</div>'}</div>`}
+
+function vClientes(){return`<div class="bar"><h2>Clientes</h2><button class="b" onclick="clientForm()">Novo cliente</button></div>
+<div class="w">${db.clients.length?`<table><tr><th>Nome</th><th>Telefone</th><th>CPF</th><th>Empréstimos</th><th>Saldo devedor</th><th></th></tr>${db.clients.map(c=>{const ls=db.loans.filter(l=>l.cid==c.id);const s=ls.reduce((a,l)=>a+l.parcels.reduce((b,p)=>b+rem(p),0),0);
+return`<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${esc(c.doc)}</td><td>${ls.length}</td><td>${R(s)}</td><td class="ac"><button class="s" onclick="accessInfo('${c.id}')">Acesso</button><button class="s" onclick="docForm('${c.id}')">${docOk(c)?'Docs ✔':'Anexar docs'}</button><button class="s" onclick="clientForm('${c.id}')">Editar</button></td></tr>`}).join('')}</table>`:'<div class="em">Nenhum cliente ainda. Toque em “Novo cliente”.</div>'}</div>`}
+function clientForm(id){const c=db.clients.find(x=>x.id==id)||{};
+M(`<h2>${id?'Editar':'Novo'} cliente</h2>${F('Nome','cn',c.name)}<div class="r">${F('Telefone (com DDD)','cp',c.phone,'tel')}${F('CPF','cd',c.doc)}</div>${F('RG','cr',c.rg)}${F('Endereço completo (rua, nº, bairro, cidade/UF, CEP)','ca',c.addr)}${F('Observações','co',c.obs)}
+<div class="ac" style="margin-top:14px"><button class="b" onclick="saveClient('${id||''}')">Salvar cliente</button><button class="s" onclick="X()">Cancelar</button>${id?`<button class="s d" onclick="delClient('${id}')">Excluir</button>`:''}</div>`)}
+function saveClient(id){const n=$('#cn').value.trim();if(!n)return alert2('Informe o nome do cliente.');
+const o={name:n,phone:$('#cp').value,doc:$('#cd').value,rg:$('#cr').value,addr:$('#ca').value,obs:$('#co').value};
+if(id)Object.assign(db.clients.find(x=>x.id==id),o);else db.clients.push({id:uid(),pin:String(Math.floor(1e5+Math.random()*9e5)),...o});save();X();render()}
+function delClient(id){if(db.loans.some(l=>l.cid==id))return alert2('Este cliente tem empréstimos. Exclua os empréstimos antes.');db.clients=db.clients.filter(c=>c.id!=id);save();X();render()}
+function alert2(t){let e=$('#er');if(!e){$('#m>div').insertAdjacentHTML('beforeend','<p id="er" style="color:var(--bad);margin:10px 0 0"></p>');e=$('#er')}e.textContent=t}
+
+function vLoans(){return`<div class="bar"><h2>Empréstimos</h2><button class="b" onclick="loanForm()">Novo empréstimo</button></div>
+<div class="w">${db.loans.length?`<table><tr><th>Cliente</th><th>Valor</th><th>Taxa</th><th>Parcelas pagas</th><th>Saldo</th><th>Situação</th><th></th></tr>${db.loans.map(l=>{const pg=l.parcels.filter(p=>rem(p)<.005).length,s=l.parcels.reduce((a,p)=>a+rem(p),0);
+return`<tr><td>${esc(cl(l.cid).name)}</td><td>${R(l.principal)}</td><td>${l.rate}% ${PN[l.per]}</td><td>${pg}/${l.parcels.length}</td><td>${R(s)}</td><td>${tag(lstat(l))}</td><td><button class="s" onclick="viewLoan('${l.id}')">Abrir</button></td></tr>`}).join('')}</table>`:'<div class="em">Nenhum empréstimo ainda. Cadastre um cliente e crie o primeiro.</div>'}</div>`}
+const LF=(sim)=>`${sim?'':SEL('Cliente','lc',db.clients.map(c=>[c.id,c.name]),'')}<div class="r">${F('Valor emprestado (R$)','lv','1000','number','step="0.01" oninput="prev()"')}${F('Taxa de juros (% por período)','lr','10','number','step="0.01" oninput="prev()"')}</div>
+<div class="r">${F('Nº de parcelas','ln','5','number','oninput="prev()"')}${SEL('Periodicidade','lp',Object.entries(PN),'m','onchange="prev()"')}</div>
+${SEL('Tipo de juros','lt',Object.entries(TN),'s','onchange="prev()"')}${sim?'':`<div class="r">${F('Data do empréstimo','ld',today(),'date')}${F('Multa por atraso (%)','lm','2','number','step="0.01"')}</div>${F('Juros de mora (% ao mês)','lo','1','number','step="0.01"')}`}<div class="pv" id="pv"></div>`;
+function prev(){const P=num('lv'),r=num('lr'),n=Math.max(1,Math.round(num('ln'))),t=$('#lt').value;if(!P)return;const x=calc(P,r,n,t);
+$('#pv').innerHTML=`Parcela: <b>${R(x.pm)}</b> · Total a receber: <b>${R(x.tot)}</b> · Lucro em juros: <b style="color:var(--gold)">${R(x.tot-P)}</b>`;
+const sd=$('#sd');if(sd){let sa=P,h='';for(let k=1;k<=n;k++){let j,am;if(t=='p'){j=sa*r/100;am=x.pm-j}else{j=(x.tot-P)/n;am=P/n}sa=Math.max(0,sa-am);h+=`<tr><td>${k}</td><td>${R(x.pm)}</td><td>${R(j)}</td><td>${R(am)}</td><td>${R(sa)}</td></tr>`}
+sd.innerHTML=`<table><tr><th>Parcela</th><th>Valor</th><th>Juros</th><th>Amortização</th><th>Saldo</th></tr>${h}</table>`}}
+function loanForm(){if(!db.clients.length)return go('c'),clientForm();M(`<h2>Novo empréstimo</h2>${LF(0)}<div class="ac" style="margin-top:14px"><button class="b" onclick="saveLoan()">Criar empréstimo</button><button class="s" onclick="X()">Cancelar</button></div>`);prev()}
+function saveLoan(){const P=num('lv'),r=num('lr'),n=Math.round(num('ln'));if(P<=0||n<1)return alert2('Informe um valor e pelo menos 1 parcela.');
+const t=$('#lt').value,p=$('#lp').value,d=$('#ld').value||today(),x=calc(P,r,n,t),ps=[];
+for(let k=1;k<=n;k++)ps.push({n:k,due:addP(d,k,p),amt:Math.round(x.pm*100)/100,paid:0,extra:0});
+db.loans.push({id:uid(),released:false,cid:$('#lc').value,principal:P,rate:r,type:t,per:p,date:d,multa:num('lm'),mora:num('lo'),total:x.pm*n,parcels:ps});save();X();go('l')}
+function viewLoan(id){const l=db.loans.find(x=>x.id==id),c=cl(l.cid);
+M(`<h2>${esc(c.name)} · ${R(l.principal)}</h2><p style="color:var(--mut);margin:4px 0 12px">${TN[l.type]} · ${l.rate}% ${PN[l.per]} · multa ${l.multa}% · mora ${l.mora}% ao mês · ${tag(lstat(l))}</p>
+<div class="w"><table><tr><th>Nº</th><th>Vencimento</th><th>Valor</th><th>Pago</th><th>Encargos</th><th></th></tr>${l.parcels.map(p=>{const e=late(l,p),q=rem(p)<.005;
+return`<tr><td>${p.n}</td><td style="color:${!q&&p.due<today()?'var(--bad)':'inherit'}">${D(p.due)}</td><td>${R(p.amt)}</td><td>${R(p.paid)}</td><td>${R(q?p.extra:e)}</td><td>${q?tag('Quitado'):`<button class="s" onclick="payForm('${l.id}',${p.n})">Receber</button>`}</td></tr>`}).join('')}</table></div>
+${releaseBox(l)}<div class="ac" style="margin-top:14px"><button class="b" onclick="contract('${l.id}')">${l.sig?'Ver contrato assinado':'Gerar contrato e assinar'}</button><button class="s" onclick="X()">Fechar</button><button class="s d" onclick="delLoan('${l.id}')">Excluir empréstimo</button></div>`)}
+function delLoan(id){M(`<h2>Excluir empréstimo?</h2><p>O histórico de pagamentos deste empréstimo será apagado.</p><div class="ac"><button class="b" style="background:var(--bad)" onclick="db.loans=db.loans.filter(l=>l.id!='${id}');save();X();render()">Excluir definitivamente</button><button class="s" onclick="viewLoan('${id}')">Voltar</button></div>`)}
+function payForm(id,n){const l=db.loans.find(x=>x.id==id),p=l.parcels.find(x=>x.n==n),e=late(l,p),tot=rem(p)+e;
+M(`<h2>Receber parcela ${n}/${l.parcels.length}</h2><div class="pv">Cliente: ${esc(cl(l.cid).name)}<br>Parcela em aberto: <b>${R(rem(p))}</b><br>Multa + mora: <b style="color:var(--bad)">${R(e)}</b><br>Total para quitar: <b>${R(tot)}</b></div>
+${F('Valor recebido (R$)','pa',tot.toFixed(2),'number','step="0.01"')}<p style="font-size:12px;color:var(--mut)">Valor menor que o total registra pagamento parcial; as multas continuam correndo sobre o restante.</p>
+<div class="ac"><button class="b" onclick="pay('${id}',${n})">Confirmar recebimento</button><button class="s" onclick="X()">Cancelar</button></div>`)}
+function pay(id,n){const l=db.loans.find(x=>x.id==id),p=l.parcels.find(x=>x.n==n),x=num('pa'),e=late(l,p);if(x<=0)return alert2('Informe o valor recebido.');
+if(x>=rem(p)+e-.005){p.extra=(p.extra||0)+e;p.paid=p.amt}else p.paid+=x;save();X();render()}
+
+const AD=()=>(db.cfg&&db.cfg.days)||3;
+function alerts(){const t=today(),lim=addP(t,AD(),'d'),r={late:[],today:[],soon:[]};
+db.loans.forEach(l=>l.parcels.forEach(p=>{if(rem(p)<.005||l.released===false)return;const it={l,p};if(p.due<t)r.late.push(it);else if(p.due==t)r.today.push(it);else if(p.due<=lim)r.soon.push(it)}));
+Object.values(r).forEach(a=>a.sort((x,y)=>x.p.due<y.p.due?-1:1));return r}
+const nAl=()=>{const a=alerts();return a.late.length+a.today.length+a.soon.length};
+function banner(){const a=alerts(),n=a.late.length,t=a.today.length,s=a.soon.length;if(!(n+t+s))return'';
+const tx=[n&&`${n} parcela(s) atrasada(s)`,t&&`${t} vence(m) hoje`,s&&`${s} a vencer em breve`].filter(Boolean).join(' · ');
+return`<div class="al ${n?'bad':'wn'}" role="button" tabindex="0" onclick="go('a')" onkeydown="if(event.key=='Enter')go('a')">🔔 ${tx}. Toque para ver os alertas.</div>`}
+function arow({l,p},k){const c=cl(l.cid),v=rem(p)+late(l,p),d=Math.round((new Date(p.due)-new Date(today()))/864e5);
+const w=k=='late'?`${-d} dia(s) de atraso`:k=='today'?'vence hoje':d==1?'vence amanhã':`vence em ${d} dias`;
+const msg=`Olá ${c.name}, tudo bem? Passando para lembrar da parcela ${p.n}/${l.parcels.length}, ${k=='late'?'vencida':'com vencimento'} em ${D(p.due)}, no valor de ${R(v)}.`;
+return`<tr><td><b>${esc(c.name)}</b><br><small style="color:var(--mut)">Parcela ${p.n}/${l.parcels.length} · ${D(p.due)}</small></td><td><span class="t ${k=='late'?'at':k=='today'?'wn':'ok'}">${w}</span></td><td>${R(v)}</td><td class="ac"><button class="s" onclick="payForm('${l.id}',${p.n})">Receber</button>${c.phone?`<a class="s" target="_blank" rel="noopener" href="${wa(c,msg)}">Cobrar no WhatsApp</a>`:''}</td></tr>`}
+function vAlertas(){const a=alerts(),sec=(t,k,c)=>a[k].length?`<div class="bar"><h2>${t} <span class="t ${c}">${a[k].length}</span></h2></div><div class="w"><table>${a[k].map(i=>arow(i,k)).join('')}</table></div><div style="height:16px"></div>`:'';
+const all=sec('Atrasadas','late','at')+sec('Vencem hoje','today','wn')+sec(`Próximos ${AD()} dias`,'soon','ok');
+return`<div class="bar"><h2>Alertas de vencimento</h2><div><label for="ad" style="display:inline;margin-right:6px">Avisar com</label><select id="ad" style="width:auto;display:inline-block" onchange="db.cfg=Object.assign(db.cfg||{},{days:+this.value});save();render()">${[1,2,3,5,7].map(d=>`<option value="${d}" ${d==AD()?'selected':''}>${d} dia${d>1?'s':''} de antecedência</option>`).join('')}</select></div></div>${all||`<div class="w"><div class="em">Tudo em dia. Nenhuma parcela atrasada ou vencendo nos próximos ${AD()} dias.</div></div>`}`}
+let PM=false,CL=null;
+const dg=s=>String(s||'').replace(/\D/g,'');
+const pinOf=c=>{if(!c.pin){c.pin=String(Math.floor(1e5+Math.random()*9e5));save()}return c.pin};
+function togglePM(){PM=!PM;CL=null;$('#pm').textContent=PM?'Voltar ao administrador':'Ver como cliente';render()}
+function enter(id){PM=true;CL=id;$('#pm').textContent='Voltar ao administrador';render()}
+function accessInfo(cid){const c=db.clients.find(x=>x.id==cid),url=location.href.split('#')[0],msg=`Olá ${c.name}! Acesse seu portal para enviar documentos, assinar o contrato e acompanhar seu empréstimo: ${url}\nLogin (CPF): ${c.doc||''}\nCódigo de acesso: ${pinOf(c)}`;
+M(`<h2>Acesso do cliente</h2><div class="pv">Login (CPF): <b>${esc(c.doc||'cadastre o CPF do cliente')}</b><br>Código de acesso: <b>${pinOf(c)}</b></div><p style="color:var(--mut);font-size:13px">O cliente entra com CPF e código. Nesta versão de teste, painel e portal rodam no mesmo navegador. Na versão hospedada cada cliente terá seu próprio acesso, em qualquer aparelho.</p><div class="ac" style="margin-top:12px">${c.phone?`<a class="s" target="_blank" rel="noopener" href="${wa(c,msg)}">Enviar acesso no WhatsApp</a>`:''}<button class="b" onclick="X();enter('${c.id}')">Testar como este cliente</button><button class="s" onclick="X()">Fechar</button></div>`)}
+function portal(){$('#nv').innerHTML='';$('#bell').style.display='none';const c=db.clients.find(x=>x.id==CL);$('#c').innerHTML=c?phome(c):plogin()}
+function plogin(){return`<div style="max-width:420px;margin:30px auto"><div class="sg"><h2>Portal do cliente</h2><p style="color:var(--mut)">Entre com seu CPF e o código de acesso que o credor enviou.</p>${F('CPF','lg1','')}${F('Código de acesso','lg2','','password','inputmode="numeric"')}<p id="lge" style="color:var(--bad)"></p><button class="b" onclick="plog()">Entrar</button></div></div>`}
+function plog(){const a=dg($('#lg1').value),b=$('#lg2').value.trim(),c=db.clients.find(x=>dg(x.doc)&&dg(x.doc)==a&&pinOf(x)==b);if(!c){$('#lge').textContent='CPF ou código incorreto.';return}CL=c.id;render()}
+function pcard(l){const ps=l.parcels,pg=ps.filter(p=>rem(p)<.005).length,sal=ps.reduce((a,p)=>a+rem(p),0),tot=ps.reduce((a,p)=>a+p.amt,0),pct=Math.round((1-sal/tot)*100),nx=ps.find(p=>rem(p)>.005);
+return`<div class="sg" style="margin-bottom:14px"><h3>Empréstimo de ${R(l.principal)} ${tag(lstat(l))}</h3><div class="g" style="margin:10px 0"><div class="k"><span>Saldo devedor</span><b>${R(sal)}</b></div><div class="k"><span>Parcelas pagas</span><b>${pg}/${ps.length}</b></div>${nx?`<div class="k"><span>Próxima parcela · ${D(nx.due)}</span><b>${R(rem(nx)+late(l,nx))}</b></div>`:''}</div>
+<p style="margin:0 0 4px;font-size:13px;color:var(--mut)">Dívida paga: ${pct}%</p><div style="height:10px;background:var(--bg);border-radius:9px;overflow:hidden"><div style="width:${pct}%;height:100%;background:var(--ok)"></div></div>
+<div style="display:flex;gap:4px;margin:12px 0;align-items:flex-end;height:50px">${ps.map(p=>`<div title="Parcela ${p.n}" style="flex:1;height:${rem(p)<.005?100:p.due<today()?70:40}%;border-radius:4px;background:${rem(p)<.005?'var(--ok)':p.due<today()?'var(--bad)':'var(--line)'}"></div>`).join('')}</div>
+<div class="w"><table><tr><th>Parcela</th><th>Vencimento</th><th>Valor</th><th>Situação</th></tr>${ps.map(p=>`<tr><td>${p.n}</td><td>${D(p.due)}</td><td>${R(p.amt)}</td><td>${rem(p)<.005?tag('Quitado'):p.due<today()?tag('Atrasado'):tag('Em dia')}</td></tr>`).join('')}</table></div></div>`}
+function phome(c){const ls=db.loans.filter(l=>l.cid==c.id),rq=(db.requests||[]).filter(r=>r.cid==c.id),pend=ls.filter(l=>l.released===false),ok=docOk(c);
+const bx=(t,b)=>`<div class="sg" style="margin-bottom:14px"><h3>${t}</h3>${b}</div>`,li=(o,t)=>`<li style="color:${o?'var(--ok)':'var(--bad)'}">${o?'✔':'✖'} ${t}</li>`;
+return`<div class="bar"><h2>Olá, ${esc(c.name.split(' ')[0])}</h2><button class="s" onclick="CL=null;render()">Sair</button></div>`+
+(pend.length?bx('Pendências para liberar seu empréstimo',pend.map(l=>`<p><b>${R(l.principal)}</b> em ${l.parcels.length} parcelas</p><ul style="margin:0 0 8px;padding-left:18px">${li(ok,'Documento com foto e comprovante de endereço')}${li(!!l.sig,'Contrato assinado')}</ul><div class="ac"><button class="b" onclick="docForm('${c.id}','')">Enviar documentos</button><button class="s" onclick="contract('${l.id}')">${l.sig?'Ver contrato':'Ler e assinar contrato'}</button></div>`).join('')+'<p style="color:var(--mut);font-size:13px">Depois de enviar tudo, o credor analisa e libera o valor.</p>'):'')+
+ls.filter(l=>l.released!==false).map(pcard).join('')+
+bx('Solicitar empréstimo',`<div class="r">${F('Valor desejado (R$)','rv','','number','step="0.01"')}${F('Nº de parcelas','rn','5','number')}</div>${F('Para que vai usar? (opcional)','ro')}<p id="rme" style="color:var(--bad)"></p><button class="b" onclick="sendReq('${c.id}')">Enviar solicitação</button>${rq.length?'<div class="w" style="margin-top:12px"><table>'+rq.slice().reverse().map(r=>`<tr><td>${D(r.date)}</td><td>${R(r.valor)} em ${r.n}x</td><td><span class="t ${r.status=='Aprovada'?'ok':r.status=='Recusada'?'at':'wn'}">${r.status}</span></td></tr>`).join('')+'</table></div>':''}`)}
+function sendReq(cid){const v=num('rv'),n=Math.round(num('rn'));if(v<=0||n<1){$('#rme').textContent='Informe o valor e o número de parcelas.';return}(db.requests=db.requests||[]).push({id:uid(),cid,valor:v,n,obs:$('#ro').value,date:today(),status:'Em análise'});save();render()}
+const rqBanner=()=>{const n=(db.requests||[]).filter(r=>r.status=='Em análise').length;return n?`<div class="al wn" role="button" tabindex="0" onclick="go('q')">📥 ${n} solicitação(ões) de empréstimo aguardando análise. Toque para ver.</div>`:''};
+function vReq(){const rs=(db.requests||[]).slice().reverse();return`<div class="bar"><h2>Solicitações de empréstimo</h2></div><div class="w">${rs.length?`<table><tr><th>Data</th><th>Cliente</th><th>Pedido</th><th>Uso</th><th>Situação</th><th></th></tr>${rs.map(r=>`<tr><td>${D(r.date)}</td><td>${esc(cl(r.cid).name)}</td><td>${R(r.valor)} em ${r.n}x</td><td>${esc(r.obs)}</td><td><span class="t ${r.status=='Aprovada'?'ok':r.status=='Recusada'?'at':'wn'}">${r.status}</span></td><td class="ac">${r.status=='Em análise'?`<button class="s" onclick="apReq('${r.id}')">Aprovar e criar</button><button class="s d" onclick="rjReq('${r.id}')">Recusar</button>`:''}</td></tr>`).join('')}</table>`:'<div class="em">Nenhuma solicitação ainda. Os pedidos feitos no portal do cliente aparecem aqui.</div>'}</div>`}
+function apReq(id){const r=db.requests.find(x=>x.id==id);r.status='Aprovada';save();loanForm();$('#lc').value=r.cid;$('#lv').value=r.valor;$('#ln').value=r.n;prev()}
+function rjReq(id){db.requests.find(x=>x.id==id).status='Recusada';save();render()}
+const docOk=c=>!!(c.docs&&c.docs.rg&&c.docs.end);
+const DK=[['rg','RG ou CNH (frente)',1],['rgv','RG ou CNH (verso)',0],['end','Comprovante de endereço (conta de luz, água ou telefone)',1],['self','Selfie segurando o documento',0]];
+function docForm(cid,back){const c=db.clients.find(x=>x.id==cid),d=c.docs||{};
+M(`<h2>Documentos de ${esc(c.name)}</h2><p style="color:var(--mut)">Obrigatórios para liberar o empréstimo: documento com foto e comprovante de endereço. Fotografe ou envie a imagem.</p>${DK.map(([k,n,r])=>`<div class="sg"><b>${n}</b> ${r?'<span class="t at">obrigatório</span>':'<span class="t q">opcional</span>'}<div style="margin-top:8px;display:flex;gap:10px;align-items:center">${d[k]?`<img src="${d[k]}" alt="${esc(n)}" style="height:70px;border-radius:6px">`:''}<input type="file" accept="image/*" onchange="attachDoc('${cid}','${k}','${back||''}',this)"></div></div>`).join('')}<div class="ac" style="margin-top:12px"><button class="b" onclick="${back?`viewLoan('${back}')`:'X();render()'}">Concluir</button></div>`)}
+function attachDoc(cid,k,back,i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);const q=db.clients.find(x=>x.id==cid);q.docs=q.docs||{};q.docs[k]=c.toDataURL('image/jpeg',.55);save();docForm(cid,back)};im.src=r.result};r.readAsDataURL(f)}
+function releaseBox(l){if(l.released!==false)return`<p style="color:var(--ok);margin-top:12px">✔ Empréstimo liberado${l.relAt?' em '+new Date(l.relAt).toLocaleDateString('pt-BR'):''}.</p>`;
+const c=cl(l.cid),a=docOk(c),b=!!l.sig,ck=(o,t)=>`<li style="color:${o?'var(--ok)':'var(--bad)'}">${o?'✔':'✖'} ${t}</li>`;
+return`<div class="sg"><h3>Liberação do empréstimo</h3><ul style="margin:0;padding-left:18px">${ck(a,'Documento com foto e comprovante de endereço anexados')}${ck(b,'Contrato assinado com foto e localização')}</ul>${a&&b?`<button class="b" style="margin-top:10px" onclick="release('${l.id}')">Liberar empréstimo</button>`:`<p style="color:var(--mut);font-size:13px">Complete os itens acima para liberar o dinheiro.</p>${a?'':`<button class="s" onclick="docForm('${c.id}','${l.id}')">Anexar documentos</button>`}`}</div>`}
+function release(id){const l=db.loans.find(x=>x.id==id);l.released=true;l.relAt=new Date().toISOString();save();viewLoan(id);render()}
+let S={};
+const lender=()=>(db.cfg&&db.cfg.cred)||{};
+function credForm(id){const c=lender();M(`<h2>Dados do credor</h2><p style="color:var(--mut)">Aparecem no contrato como quem empresta o dinheiro.</p>${F('Nome completo ou razão social','kn',c.name)}<div class="r">${F('CPF/CNPJ','kd',c.doc)}${F('RG (pessoa física)','kr',c.rg)}</div>${F('Endereço completo','ka',c.addr)}${F('Cidade/UF do foro','kf',c.foro)}<div class="ac" style="margin-top:14px"><button class="b" onclick="saveCred('${id}')">Salvar e continuar</button><button class="s" onclick="X()">Cancelar</button></div>`)}
+function saveCred(id){if(!$('#kn').value.trim())return alert2('Informe o nome do credor.');db.cfg=db.cfg||{};db.cfg.cred={name:$('#kn').value,doc:$('#kd').value,rg:$('#kr').value,addr:$('#ka').value,foro:$('#kf').value};save();contract(id)}
+function cText(l,c,k){const pq=s=>`${esc(s.name)}${s.doc?`, CPF/CNPJ ${esc(s.doc)}`:''}${s.rg?`, RG ${esc(s.rg)}`:''}, residente em ${esc(s.addr||'—')}`;
+return`<p><b>CONTRATO DE MÚTUO COM JUROS</b></p><p><b>CREDOR:</b> ${pq(k)}.</p><p><b>DEVEDOR:</b> ${pq(c)}.</p>
+<p><b>1. Objeto.</b> O CREDOR empresta ao DEVEDOR a quantia de ${R(l.principal)}, entregue em ${D(l.date)}, que o DEVEDOR declara ter recebido.</p>
+<p><b>2. Juros.</b> Incidem juros de ${l.rate}% (${PN[l.per]}), pelo método: ${TN[l.type]}.</p>
+<p><b>3. Pagamento.</b> O valor total de ${R(l.total)} será pago em ${l.parcels.length} parcelas, de periodicidade ${PN[l.per]}, assim:</p><ul>${l.parcels.map(p=>`<li>Parcela ${p.n}: ${R(p.amt)}, vencimento em ${D(p.due)}</li>`).join('')}</ul>
+<p><b>4. Atraso.</b> Em caso de atraso incidem multa de ${l.multa}% sobre o valor em atraso e juros de mora de ${l.mora}% ao mês, calculados por dia.</p>
+<p><b>5. Vencimento antecipado.</b> O não pagamento de qualquer parcela autoriza o CREDOR a considerar vencida toda a dívida.</p>
+<p><b>6. Assinatura eletrônica.</b> As partes reconhecem a validade da assinatura eletrônica deste contrato, com registro de foto, data, hora, localização, dados do aparelho, endereço IP e código de integridade (hash), nos termos da MP 2.200-2/2001 e da Lei 14.063/2020. O DEVEDOR autoriza o tratamento desses dados e dos documentos que anexou para análise de crédito, segurança e prevenção a fraudes (Lei 13.709/2018, LGPD).</p>
+<p><b>7. Foro.</b> Fica eleito o foro de ${esc(k.foro||'domicílio do devedor')}.</p>`}
+function contract(id){const l=db.loans.find(x=>x.id==id),c=cl(l.cid),k=lender();if(!k.name&&!PM)return credForm(id);S={};
+M(`<h2>Contrato de empréstimo</h2><div class="ct">${cText(l,c,k)}</div>${l.sig?evid(l):signUI(id)}<div class="ac" style="margin-top:12px">${PM?`<button class="s" onclick="X();render()">Fechar</button>`:`<button class="s" onclick="viewLoan('${id}')">Voltar</button><button class="s" onclick="credForm('${id}')">Dados do credor</button>`}</div>`);if(!l.sig)initSig()}
+function signUI(id){return`<div class="sg"><h3>Assinatura do devedor</h3><p>1. Foto do rosto</p><input type="file" accept="image/*" capture="user" onchange="getPhoto(this)"><div id="sp"></div>
+<p>2. Localização</p><button class="s" onclick="getLoc()">Capturar minha localização</button> <span id="sl" style="color:var(--mut)"></span>
+<p>3. Assinatura (desenhe abaixo)</p><canvas id="cv" width="560" height="160" style="width:100%;height:160px;background:#fff;border-radius:8px;touch-action:none"></canvas><button class="s" onclick="clrSig()">Limpar assinatura</button>
+<label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink)"><input type="checkbox" id="ag" style="width:auto"> Li e concordo com todas as cláusulas deste contrato.</label><div class="ac" style="margin-top:12px"><button class="b" onclick="doSign('${id}')">Assinar contrato</button></div></div>`}
+function getPhoto(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,320/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);S.photo=c.toDataURL('image/jpeg',.6);$('#sp').innerHTML=`<img src="${S.photo}" alt="Foto do devedor" style="height:90px;border-radius:8px;margin-top:6px">`};im.src=r.result};r.readAsDataURL(f)}
+function locFail(){$('#sl').innerHTML=`Não foi possível obter a localização (permissão negada ou ambiente bloqueado). <button class="s" onclick="S.loc={fail:1};$('#sl').textContent='Seguindo sem localização (teste)'">Continuar sem localização (modo teste)</button>`}
+function getLoc(){$('#sl').textContent='Buscando...';if(!navigator.geolocation)return locFail();navigator.geolocation.getCurrentPosition(p=>{S.loc={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy)};$('#sl').textContent=`Capturada (precisão ${S.loc.acc} m)`},locFail,{enableHighAccuracy:true,timeout:15000})}
+function initSig(){const c=$('#cv'),x=c.getContext('2d');x.lineWidth=2.5;x.lineCap='round';x.strokeStyle='#111';let d=false;const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+c.onpointerdown=e=>{d=true;S.ink=1;const[a,b]=pt(e);x.beginPath();x.moveTo(a,b);c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!d)return;const[a,b]=pt(e);x.lineTo(a,b);x.stroke()};c.onpointerup=()=>d=false}
+function clrSig(){const c=$('#cv');c.getContext('2d').clearRect(0,0,c.width,c.height);S.ink=0}
+async function doSign(id){const l=db.loans.find(x=>x.id==id);
+if(!S.photo)return alert2('Tire a foto do rosto do devedor.');if(!S.loc)return alert2('Capture a localização.');if(!S.ink)return alert2('Faça a assinatura no quadro.');if(!$('#ag').checked)return alert2('Marque que leu e concorda com o contrato.');
+const ts=new Date().toISOString(),sig=$('#cv').toDataURL('image/png');let h='indisponível';
+try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode($('.ct').textContent+ts+sig+S.photo));h=[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('')}catch(e){}
+l.sig={img:sig,photo:S.photo,loc:S.loc,ts,hash:h,ua:navigator.userAgent.slice(0,90),dev:{tz:Intl.DateTimeFormat().resolvedOptions().timeZone,lang:navigator.language,scr:screen.width+'x'+screen.height}};save();contract(id)}
+function evid(l){const s=l.sig,g=s.loc&&!s.loc.fail?`<a class="s" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${s.loc.lat},${s.loc.lng}">${s.loc.lat.toFixed(5)}, ${s.loc.lng.toFixed(5)} (±${s.loc.acc} m)</a>`:'não capturada (modo teste)';
+return`<div class="sg"><h3>Contrato assinado</h3><div class="ev"><div style="background:#fff;border-radius:8px;padding:6px"><img src="${s.img}" alt="Assinatura" style="width:100%"></div><img src="${s.photo}" alt="Foto do devedor" style="height:120px;border-radius:8px"></div><p>Assinado em <b>${new Date(s.ts).toLocaleString('pt-BR')}</b></p><p>Localização: ${g}</p><p>Código de integridade (SHA-256):<br><code style="word-break:break-all;font-size:11px">${s.hash}</code></p><p style="font-size:12px;color:var(--mut)">Dispositivo: ${esc(s.ua)}${s.dev?`<br>Fuso: ${esc(s.dev.tz)} · Idioma: ${esc(s.dev.lang)} · Tela: ${esc(s.dev.scr)}`:''}</p>${s.dev&&!/^America\//.test(s.dev.tz)?'<p style="color:var(--bad);font-size:13px">⚠ O fuso horário do aparelho não é do Brasil. Confira com o comprovante de endereço.</p>':''}</div>`}
+function vSim(){setTimeout(prev,0);return`<div class="bar"><h2>Simulador</h2></div><div style="background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px">${LF(1)}</div><div class="w" id="sd" style="margin-top:12px"></div>`}
+function vBackup(){setTimeout(()=>{$('#bk').value=JSON.stringify(db)},0);return`<div class="bar"><h2>Backup dos dados</h2></div><div style="background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px"><p style="margin-top:0">Os dados ficam só neste navegador. Copie o texto abaixo para guardar uma cópia, ou cole uma cópia anterior para restaurar.</p><textarea id="bk" rows="8"></textarea><div class="ac" style="margin-top:10px"><button class="b" onclick="restore()">Restaurar a partir do texto</button><button class="s d" onclick="wipe()">Apagar todos os dados</button></div><p id="bm" style="color:var(--mut)"></p></div>`}
+function restore(){try{const d=JSON.parse($('#bk').value);if(!d.clients||!d.loans)throw 0;db=d;save();$('#bm').textContent='Dados restaurados.'}catch(e){$('#bm').textContent='Texto inválido. Cole exatamente o backup copiado.'}}
+function wipe(){M(`<h2>Apagar tudo?</h2><p>Clientes e empréstimos serão removidos deste navegador.</p><div class="ac"><button class="b" style="background:var(--bad)" onclick="db={clients:[],loans:[]};save();X();render()">Apagar todos os dados</button><button class="s" onclick="X()">Cancelar</button></div>`)}
+render();
+</script>
+</body>
+</html>
