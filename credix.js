@@ -1,5 +1,6 @@
 /* Credix - camada Supabase (carregada depois do index.html) */
-const CFG=window.CREDIX_CONFIG||{};
+const DEF={url:'https://nlzkiidkrdldqnzbvntc.supabase.co',anon:'sb_publishable_xPvKwKYQDPpl0yztqeJHTA_Kyr797Oq'};
+const CFG=(()=>{const c=window.CREDIX_CONFIG||{},u=String(c.url||'').trim().replace(/\/(rest|auth|storage|functions|realtime)\/v1.*$/,'').replace(/\/+$/,''),k=String(c.anon||'').trim();return /^https:\/\/[a-z0-9]{15,25}\.supabase\.co$/.test(u)&&k.length>20&&!k.startsWith('COLE')?{url:u,anon:k}:DEF})();
 var ROLE=null,TEN=null,ME=null,TLIST=[];
 let sb=null;
 const SLUG=(new URLSearchParams(location.search).get('empresa')||'').toLowerCase();
@@ -23,7 +24,7 @@ $('#nv').innerHTML='';$('#bell').style.display='none';$('#lo').style.display='no
 const t={in:'Entrar',cli:'Criar conta de cliente',emp:'Criar conta da empresa'}[mode];
 const extra=mode=='emp'?F('Nome da empresa','an','')+F('Endereço do seu link (letras e números)','as','','text',SLUGIN):mode=='cli'?F('Nome completo','an','')+'<div class="r">'+F('CPF (só números)','ac','')+F('Telefone','ap','','tel')+'</div>'+F('Código de convite (se a empresa já te cadastrou)','ak',''):'';
 const links=mode=='in'?(SLUG?`<a href="#" onclick="authView('cli');return false">Sou cliente: criar minha conta</a> · `:'')+`<a href="#" onclick="authView('emp');return false">Quero usar o Credix na minha empresa</a>`:`<a href="#" onclick="authView('in');return false">Já tenho conta: entrar</a>`;
-$('#c').innerHTML=`<div style="max-width:440px;margin:24px auto"><div class="sg"><h2>${t}</h2>${extra}${F('E-mail','ae','','email')}${F('Senha (mínimo 6 caracteres)','aw','','password')}<p id="am" style="color:var(--bad)"></p><button class="b" onclick="authGo('${mode}')">${t}</button><p style="margin-top:14px;font-size:13px">${links}</p></div></div>`}
+$('#c').innerHTML=`<div style="max-width:440px;margin:24px auto"><div class="sg"><h2>${t}</h2>${extra}${F('E-mail','ae','','email')}${F('Senha (mínimo 6 caracteres)','aw','','password')}<p id="am" style="color:var(--bad)"></p><button class="b" onclick="authGo('${mode}')">${t}</button><p style="margin-top:14px;font-size:13px">${links}</p><p style="font-size:11px;color:var(--mut);margin:10px 0 0">Conectado a: ${esc(window.SB_URL||'')}</p></div></div>`}
 async function authGo(mode){const m=$('#am'),e=$('#ae').value.trim(),w=$('#aw').value;m.textContent='';
 if(!e||w.length<6){m.textContent='Informe e-mail e senha (mínimo 6 caracteres).';return}
 try{
@@ -35,7 +36,7 @@ localStorage.setItem('cpend',JSON.stringify(pend));
 const r=await sb.auth.signUp({email:e,password:w});if(r.error)throw r.error;
 if(r.data.session)return boot();
 $('#c').innerHTML=`<div class="sg" style="max-width:440px;margin:24px auto"><h2>Confirme seu e-mail</h2><p>Enviamos um link para ${esc(e)}. Depois de confirmar, volte aqui e entre com seu e-mail e senha.</p><button class="s" onclick="authView('in')">Ir para o login</button></div>`;
-}catch(x){m.textContent=x.message==='Invalid login credentials'?'E-mail ou senha incorretos.':x.message}}
+}catch(x){m.textContent=x.message==='Invalid login credentials'?'E-mail ou senha incorretos.':x.message+(/path/i.test(x.message)?' (endereço em uso: '+window.SB_URL+')':'')}}
 async function logout(){await sb.auth.signOut();ROLE=null;TEN=null;ME=null;PM=false;CL=null;db={clients:[],loans:[],requests:[],cfg:{days:3}};authView('in')}
 
 /* ---------- inicio ---------- */
@@ -199,6 +200,5 @@ d.addImage(await durl(s.img),'PNG',40,y+10,220,63);d.addImage(await durl(s.photo
 d.save('contrato-credix-'+id.slice(0,8)+'.pdf')}catch(e){alert2(e.message)}}
 
 /* ---------- partida ---------- */
-if(typeof supabase==='undefined'||!CFG.url||String(CFG.url).startsWith('COLE')){
-$('#nv').innerHTML='';$('#c').innerHTML='<div class="sg" style="max-width:520px;margin:24px auto"><h2>Falta configurar</h2><p>Abra o arquivo <b>config.js</b> e cole o Project URL e a chave anon do seu Supabase. Se já fez isso, confira se a internet está funcionando.</p></div>'}
-else{sb=supabase.createClient(CFG.url,CFG.anon);boot()}
+if(typeof supabase==='undefined'){document.body.className='auth';$('#bell').style.display='none';$('#nv').innerHTML='';$('#c').innerHTML='<div class="sg" style="max-width:520px;margin:24px auto"><h2>Não foi possível carregar</h2><p>A biblioteca do Supabase não carregou. Confira a internet, desative bloqueadores de anúncios e atualize a página com Ctrl + F5.</p></div>'}
+else{window.SB_URL=CFG.url;sb=supabase.createClient(CFG.url,CFG.anon);boot()}

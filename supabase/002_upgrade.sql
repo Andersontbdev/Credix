@@ -1,9 +1,9 @@
--- CREDIX - migracao 002 (rode DEPOIS do schema.sql)
+-- CREDIX - migracao 002 (rode DEPOIS do schema.sql). Pode rodar mais de uma vez sem erro.
 -- Adiciona: painel de licencas, IP registrado pelo servidor, atualizacao de documentos pelo cliente
 
 -- 1) Dados do credor agora incluem o nome da empresa
 drop function if exists update_creditor(text, text, text, text);
-create function update_creditor(p_name text, p_doc text, p_rg text, p_address text, p_forum text) returns void
+create or replace function update_creditor(p_name text, p_doc text, p_rg text, p_address text, p_forum text) returns void
 language plpgsql security definer set search_path = public as $$
 begin
   if auth_role() <> 'tenant_owner' then raise exception 'Sem permissao'; end if;
@@ -40,6 +40,7 @@ drop trigger if exists contracts_meta on contracts;
 create trigger contracts_meta before insert on contracts for each row execute function set_contract_meta();
 
 -- 4) Cliente pode substituir um documento que ja enviou
+drop policy if exists doc_client_upd on storage.objects;
 create policy doc_client_upd on storage.objects for update to authenticated
   using (bucket_id = 'documents' and (storage.foldername(name))[1] = auth_tenant()::text and (storage.foldername(name))[2] = my_client_id()::text)
   with check (bucket_id = 'documents' and (storage.foldername(name))[1] = auth_tenant()::text and (storage.foldername(name))[2] = my_client_id()::text);
