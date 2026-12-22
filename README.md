@@ -64,3 +64,11 @@ Teste de 7 dias, depois você ativa no painel. Vencida ou suspensa, a empresa e 
 - **LGPD:** o sistema guarda CPF, RG, selfie e localização. Precisa de termos de uso, política de privacidade e consentimento.
 - **Contrato:** o texto é um modelo e precisa de revisão jurídica.
 - **Repositório:** para vender, use repositório privado e publique na Vercel.
+
+## Se o link abrir direto no sistema, sem pedir login
+
+Isso significa que o GitHub está mostrando a versão antiga (demonstração). A versão certa abre numa tela **Entrar** e tem o botão **Sair** no topo. Confira:
+
+1. O repositório precisa ter na raiz **os 3 arquivos novos**: `index.html`, `credix.js` e `config.js`. O `index.html` antigo precisa ser substituído.
+2. Espere 1 a 2 minutos e abra o link com **Ctrl + F5** (no celular, aba anônima).
+3. Se continuar igual, apague o `index.html` do repositório e envie de novo o que está neste zip.

@@ -57,6 +57,17 @@ button.b,a.b{background:var(--ac);color:#111;box-shadow:none;border-radius:99px}
 #m{background:#000c}#m>div{background:var(--card);border:1px solid var(--line)}
 .ct{max-height:300px;overflow:auto;background:var(--bg);padding:12px 14px;border-radius:10px;font-size:13px;line-height:1.55;margin:10px 0}.ct p{margin:0 0 8px}.ct ul{margin:0 0 8px;padding-left:18px}
 .sg{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px}.sg h3{margin:0 0 6px}.sg p{margin:10px 0 4px}.ev{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+body{display:grid;grid-template-columns:236px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh}
+header.top{grid-column:1/-1;padding:14px 24px}
+nav{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:2px;align-self:start;height:calc(100vh - 70px);padding:16px 10px;margin:0;max-width:none;overflow-y:auto;border-right:1px solid var(--line);border-bottom:0;box-shadow:none;background:var(--card)}
+nav button{text-align:left;border:0;border-radius:10px;padding:12px 14px;font-size:14px}nav button.on{background:var(--bg);color:var(--ac)}
+main{grid-column:2;grid-row:2;max-width:none;margin:0;padding:22px 28px}
+body.auth{display:block}body.auth nav{display:none}body.auth main{max-width:1000px;margin:auto}
+.dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:18px}
+.cd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}.cd.wd{grid-column:1/-1}.cd h3{margin:0 0 8px;font-size:13px;color:var(--mut);font-weight:600}
+.cc{height:260px;position:relative}.fb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.fb select{width:auto}
+.chip{background:var(--ac);color:var(--acx);border-radius:99px;padding:3px 11px;font-size:12px;font-weight:700}
+@media(max-width:860px){body{display:block}nav{flex-direction:row;height:auto;overflow-x:auto;padding:0 8px;border-right:0;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}nav button{white-space:nowrap}main{padding:14px}header.top{padding:12px 16px}}
 </style>
 </head>
 <body>
@@ -90,7 +101,7 @@ const SEL=(l,id,o,v,x='')=>`<label for="${id}">${l}</label><select id="${id}" ${
 const num=id=>parseFloat(($('#'+id).value||'0').replace(',','.'))||0;
 function wa(c,txt){const p=(c.phone||'').replace(/\D/g,'');return`https://wa.me/${p.length<=11?'55'+p:p}?text=${encodeURIComponent(txt)}`}
 
-const TABS=[['p','Painel'],['a','Alertas'],['q','Solicitações'],['c','Clientes'],['l','Empréstimos'],['s','Simulador'],['g','Configurações']];
+const TABS=[['p','📊 Painel'],['a','🔔 Alertas'],['q','📥 Solicitações'],['c','👥 Clientes'],['l','💰 Empréstimos'],['s','🧮 Simulador'],['g','⚙️ Configurações']];
 function go(t){T=t;render()}
 function render(){if(ROLE=='super')return superView();if(PM)return portal();
 const N=nAl();$('#nv').innerHTML=TABS.map(([k,n])=>`<button class="${k==T?'on':''}" onclick="go('${k}')">${n}${k=='a'&&N?`<i>${N}</i>`:''}</button>`).join('');$('#bell').textContent=N;$('#bell').style.display=N?'':'none';
@@ -213,7 +224,7 @@ return`<p><b>CONTRATO DE MÚTUO COM JUROS</b></p><p><b>CREDOR:</b> ${pq(k)}.</p>
 <p><b>6. Assinatura eletrônica.</b> As partes reconhecem a validade da assinatura eletrônica deste contrato, com registro de foto, data, hora, localização, dados do aparelho, endereço IP e código de integridade (hash), nos termos da MP 2.200-2/2001 e da Lei 14.063/2020. O DEVEDOR autoriza o tratamento desses dados e dos documentos que anexou para análise de crédito, segurança e prevenção a fraudes (Lei 13.709/2018, LGPD).</p>
 <p><b>7. Foro.</b> Fica eleito o foro de ${esc(k.foro||'domicílio do devedor')}.</p>`}
 function contract(id){const l=db.loans.find(x=>x.id==id),c=cl(l.cid),k=lender();if(!k.name&&!PM)return credForm(id);S={};
-M(`<h2>Contrato de empréstimo</h2><div class="ct">${cText(l,c,k)}</div>${l.sig?evid(l):signUI(id)}<div class="ac" style="margin-top:12px">${PM?`<button class="s" onclick="X();render()">Fechar</button>`:`<button class="s" onclick="viewLoan('${id}')">Voltar</button><button class="s" onclick="credForm('${id}')">Dados do credor</button>`}</div>`);if(!l.sig)initSig()}
+M(`<h2>Contrato de empréstimo</h2><div class="ct">${cText(l,c,k)}</div>${l.sig?evid(l):signUI(id)}<div class="ac" style="margin-top:12px">${l.sig?`<button class="b" onclick="pdfContrato('${id}')">Baixar contrato em PDF</button>`:''}${PM?`<button class="s" onclick="X();render()">Fechar</button>`:`<button class="s" onclick="viewLoan('${id}')">Voltar</button><button class="s" onclick="credForm('${id}')">Dados do credor</button>`}</div>`);if(!l.sig)initSig()}
 function signUI(id){return`<div class="sg"><h3>Assinatura do devedor</h3><p>1. Foto do rosto</p><input type="file" accept="image/*" capture="user" onchange="getPhoto(this)"><div id="sp"></div>
 <p>2. Localização</p><button class="s" onclick="getLoc()">Capturar minha localização</button> <span id="sl" style="color:var(--mut)"></span>
 <p>3. Assinatura (desenhe abaixo)</p><canvas id="cv" width="560" height="160" style="width:100%;height:160px;background:#fff;border-radius:8px;touch-action:none"></canvas><button class="s" onclick="clrSig()">Limpar assinatura</button>
@@ -238,6 +249,8 @@ function wipe(){M(`<h2>Apagar tudo?</h2><p>Clientes e empréstimos serão removi
 </script>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="credix.js"></script>
 </body>
 </html>
