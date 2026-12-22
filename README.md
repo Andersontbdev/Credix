@@ -1,57 +1,66 @@
 # Credix
 
-Sistema de gestão de empréstimos, vendido por licença. Três tipos de acesso:
+Sistema de gestão de empréstimos vendido por licença.
 
 - **Administrador geral (você):** cria, ativa, renova e suspende licenças.
-- **Licenciado:** quem comprou a licença. Cadastra clientes, cria empréstimos, libera, cobra.
-- **Cliente:** cria conta pelo link do licenciado, envia documentos, assina o contrato, solicita e acompanha empréstimos.
+- **Licenciado:** cadastra clientes, cria empréstimos, libera, cobra.
+- **Cliente:** cria conta pelo link da empresa, envia documentos, assina o contrato, solicita e acompanha empréstimos.
 
-## O que tem nesta pasta
+## Arquivos
 
 | Arquivo | Para quê |
 |---|---|
-| `index.html` | O aplicativo (versão de demonstração, dados no navegador) |
-| `supabase/schema.sql` | Banco de dados completo com segurança por empresa |
+| `index.html` | Telas do sistema |
+| `credix.js` | Login, licenças e ligação com o Supabase |
+| `config.js` | **Você edita:** URL e chave do Supabase |
+| `supabase/schema.sql` | Banco de dados (rode primeiro) |
+| `supabase/002_upgrade.sql` | Painel de licenças e IP automático (rode depois) |
 
-## Status
+## Passo 1: Supabase
 
-- **Pronto:** banco de dados multiempresa, regras de segurança, armazenamento privado de documentos, controle de licença.
-- **Próxima etapa:** ligar o aplicativo ao banco (login, painel do administrador geral, cadastro de licenciado e de cliente). **Hoje o `index.html` ainda guarda tudo no navegador. Não use com clientes reais até essa etapa ficar pronta.**
+1. Crie um projeto novo em supabase.com.
+2. **SQL Editor > New query:** cole `supabase/schema.sql` e clique **Run**. Depois cole `supabase/002_upgrade.sql` e clique **Run**.
+3. **Authentication > Sign In / Providers > Email:** para testar, desligue **Confirm email**. Ligue de novo quando for vender.
+4. **Authentication > URL Configuration:** em **Site URL**, cole o endereço do seu GitHub Pages.
+5. **Project Settings > API:** copie o **Project URL** e a chave **anon public**.
 
-## Passo 1: Supabase (banco de dados)
+## Passo 2: config.js
 
-1. Entre em supabase.com e crie um projeto novo. Anote a senha do banco.
-2. Menu **SQL Editor** > **New query**. Cole todo o conteúdo de `supabase/schema.sql` e clique em **Run**.
-3. Menu **Authentication** > **Users** > **Add user**. Crie sua conta com seu e-mail e senha.
-4. Volte ao **SQL Editor** e rode o bloco comentado no fim do `schema.sql` (tire os `--` e troque o e-mail pelo seu). Isso transforma você em administrador geral.
-5. Menu **Project Settings** > **API**. Guarde o **Project URL** e a chave **anon public**.
-   - A chave `anon` pode ir no aplicativo.
-   - **Nunca** coloque a chave `service_role` no GitHub nem no aplicativo.
+Abra `config.js` e troque os dois textos pelos dados do passo 1. Nunca use a chave `service_role`.
 
-## Passo 2: GitHub (guardar o código)
+## Passo 3: virar administrador geral
 
-1. Entre em github.com e clique em **New repository**.
-2. Nome: `credix`. Marque **Private**. Clique em **Create repository**.
-3. Clique em **uploading an existing file**, arraste o conteúdo desta pasta e clique em **Commit changes**.
+1. **Authentication > Users > Add user > Create new user.** Marque **Auto Confirm User**. Use seu e-mail e uma senha forte.
+2. No **SQL Editor**, rode (troque o e-mail):
 
-## Passo 3: Vercel (colocar no ar)
+```sql
+insert into profiles(id, role, full_name)
+select id, 'super_admin', 'Administrador' from auth.users where email = 'SEU_EMAIL@exemplo.com'
+on conflict (id) do update set role = 'super_admin';
+```
 
-1. Entre em vercel.com com sua conta do GitHub.
-2. **Add New** > **Project** > escolha o repositório `credix` > **Deploy**.
-3. A Vercel dá um endereço público. Depois você liga seu domínio próprio.
+3. Abra o sistema e entre com esse e-mail. Aparece o painel de licenças.
 
-## Como funciona a venda de licenças
+## Passo 4: GitHub Pages
 
-1. O licenciado cria a conta e entra em **teste de 7 dias**.
-2. Ele paga (por enquanto Pix ou boleto fora do sistema).
-3. Você abre a tabela `tenants` no Supabase e muda `status` para `active` e `license_expires_at` para a nova data. No painel do administrador geral (próxima etapa) isso vira um botão.
-4. Licença vencida ou suspensa: o licenciado e os clientes dele perdem o acesso aos dados automaticamente. Os dados ficam guardados.
-5. Cada licenciado tem um link próprio de cadastro de clientes, baseado no `slug` da empresa dele.
-6. O limite de clientes de cada plano fica em `max_clients`.
+Suba para o repositório os arquivos `index.html`, `credix.js` e `config.js` (soltos na raiz). A pasta `supabase` também pode ir, para guardar os SQL.
+
+## Passo 5: testar o fluxo completo
+
+1. Na tela de login, **Quero usar o Credix na minha empresa**. Crie a conta com outro e-mail. Entra em teste de 7 dias.
+2. Entre como administrador geral. A empresa aparece no painel. Teste **+30 dias** e **Suspender**.
+3. Entre como a empresa. Em **Configurações**, copie o link dos clientes e preencha os dados do credor.
+4. Cadastre um cliente com CPF. Toque em **Acesso** e copie o código de convite.
+5. Abra o link da empresa em outra janela anônima, crie a conta de cliente com o mesmo CPF e o código.
+6. Como cliente: envie os documentos e assine o contrato. Como empresa: libere o empréstimo.
+
+## Como funciona a licença
+
+Teste de 7 dias, depois você ativa no painel. Vencida ou suspensa, a empresa e os clientes dela perdem o acesso aos dados, que continuam guardados. O limite de clientes é por empresa.
 
 ## Cuidados antes de vender
 
-- **Lei:** juros acima dos limites legais podem configurar usura. Deixe a taxa configurável e converse com um advogado.
-- **LGPD:** o sistema guarda CPF, RG, selfie e localização. Precisa de termos de uso, política de privacidade e consentimento do cliente.
-- **Contrato:** o texto é um modelo. Um advogado deve revisar.
-- **Cobrança automática** (Pix, cartão, boleto recorrente) pode ser ligada depois com Asaas, Mercado Pago ou Stripe.
+- **Lei:** juros acima dos limites legais podem configurar usura. Converse com um advogado.
+- **LGPD:** o sistema guarda CPF, RG, selfie e localização. Precisa de termos de uso, política de privacidade e consentimento.
+- **Contrato:** o texto é um modelo e precisa de revisão jurídica.
+- **Repositório:** para vender, use repositório privado e publique na Vercel.

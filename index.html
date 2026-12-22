@@ -60,14 +60,14 @@ button.b,a.b{background:var(--ac);color:#111;box-shadow:none;border-radius:99px}
 </style>
 </head>
 <body>
-<header class="top"><div class="lg"><span class="mk">C</span><div><h1>Credix</h1><small>Gestão de empréstimos</small></div></div><div class="ac" style="align-items:center"><button class="s" id="pm" onclick="togglePM()">Ver como cliente</button><button class="bellb" onclick="go('a')" aria-label="Ver alertas de vencimento">🔔<span id="bell"></span></button></div></header>
+<header class="top"><div class="lg"><span class="mk">C</span><div><h1>Credix</h1><small>Gestão de empréstimos</small></div></div><div class="ac" style="align-items:center"><button class="s" id="lo" onclick="logout()" style="display:none">Sair</button><button class="bellb" onclick="go('a')" aria-label="Ver alertas de vencimento">🔔<span id="bell"></span></button></div></header>
 <nav id="nv"></nav>
 <main id="c"></main>
 <div id="m"></div>
 <script>
 let db={clients:[],loans:[]},T='p';
-try{const s=JSON.parse(localStorage.getItem('cad')||'null');if(s)db=s}catch(e){}
-const save=()=>{try{localStorage.setItem('cad',JSON.stringify(db))}catch(e){}};
+
+const save=()=>{};
 const $=s=>document.querySelector(s);
 const R=v=>(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const D=s=>s.split('-').reverse().join('/');
@@ -90,11 +90,11 @@ const SEL=(l,id,o,v,x='')=>`<label for="${id}">${l}</label><select id="${id}" ${
 const num=id=>parseFloat(($('#'+id).value||'0').replace(',','.'))||0;
 function wa(c,txt){const p=(c.phone||'').replace(/\D/g,'');return`https://wa.me/${p.length<=11?'55'+p:p}?text=${encodeURIComponent(txt)}`}
 
-const TABS=[['p','Painel'],['a','Alertas'],['q','Solicitações'],['c','Clientes'],['l','Empréstimos'],['s','Simulador'],['b','Backup']];
+const TABS=[['p','Painel'],['a','Alertas'],['q','Solicitações'],['c','Clientes'],['l','Empréstimos'],['s','Simulador'],['g','Configurações']];
 function go(t){T=t;render()}
-function render(){if(PM)return portal();
+function render(){if(ROLE=='super')return superView();if(PM)return portal();
 const N=nAl();$('#nv').innerHTML=TABS.map(([k,n])=>`<button class="${k==T?'on':''}" onclick="go('${k}')">${n}${k=='a'&&N?`<i>${N}</i>`:''}</button>`).join('');$('#bell').textContent=N;$('#bell').style.display=N?'':'none';
-$('#c').innerHTML={p:vPainel,a:vAlertas,q:vReq,c:vClientes,l:vLoans,s:vSim,b:vBackup}[T]()}
+$('#c').innerHTML={p:vPainel,a:vAlertas,q:vReq,c:vClientes,l:vLoans,s:vSim,g:vCfg}[T]()}
 
 function vPainel(){
 let a=0,rec=0,over=0,prof=0,cap=0,up=[];
@@ -103,7 +103,7 @@ l.parcels.forEach(p=>{rec+=p.paid+(p.extra||0);const r=rem(p);a+=r;if(r>.005&&p.
 if(r>.005&&p.due<=addP(today(),7,'d'))up.push({l,p})})});
 up.sort((x,y)=>x.p.due<y.p.due?-1:1);
 const k=(n,v,c='',x='')=>`<div class="k ${x}"><span>${n}</span><b style="color:${c}">${R(v)}</b></div>`;
-return`${banner()}${rqBanner()}<div class="g">${k('Capital na rua',cap,'','h')}${k('A receber (parcelas)',a,'','r2')}${k('Já recebido',rec,'var(--ok)','r3')}${k('Em atraso (com encargos)',over,'var(--bad)','r4')}${k('Lucro previsto (juros)',prof,'var(--gold)','r5')}</div>
+return`${banner()}${rqBanner()}${licBanner()}<div class="g">${k('Capital na rua',cap,'','h')}${k('A receber (parcelas)',a,'','r2')}${k('Já recebido',rec,'var(--ok)','r3')}${k('Em atraso (com encargos)',over,'var(--bad)','r4')}${k('Lucro previsto (juros)',prof,'var(--gold)','r5')}</div>
 <div class="bar"><h2>Vencidas e a vencer em 7 dias</h2></div>
 <div class="w">${up.length?`<table><tr><th>Cliente</th><th>Parcela</th><th>Vencimento</th><th>Valor + encargos</th><th></th></tr>${up.map(({l,p})=>{const v=rem(p)+late(l,p),c=cl(l.cid),at=p.due<today();
 const msg=`Olá ${c.name}, tudo bem? Passando para lembrar da parcela ${p.n}/${l.parcels.length}, ${at?'vencida':'com vencimento'} em ${D(p.due)}, no valor de ${R(v)}.`;
@@ -163,7 +163,7 @@ const msg=`Olá ${c.name}, tudo bem? Passando para lembrar da parcela ${p.n}/${l
 return`<tr><td><b>${esc(c.name)}</b><br><small style="color:var(--mut)">Parcela ${p.n}/${l.parcels.length} · ${D(p.due)}</small></td><td><span class="t ${k=='late'?'at':k=='today'?'wn':'ok'}">${w}</span></td><td>${R(v)}</td><td class="ac"><button class="s" onclick="payForm('${l.id}',${p.n})">Receber</button>${c.phone?`<a class="s" target="_blank" rel="noopener" href="${wa(c,msg)}">Cobrar no WhatsApp</a>`:''}</td></tr>`}
 function vAlertas(){const a=alerts(),sec=(t,k,c)=>a[k].length?`<div class="bar"><h2>${t} <span class="t ${c}">${a[k].length}</span></h2></div><div class="w"><table>${a[k].map(i=>arow(i,k)).join('')}</table></div><div style="height:16px"></div>`:'';
 const all=sec('Atrasadas','late','at')+sec('Vencem hoje','today','wn')+sec(`Próximos ${AD()} dias`,'soon','ok');
-return`<div class="bar"><h2>Alertas de vencimento</h2><div><label for="ad" style="display:inline;margin-right:6px">Avisar com</label><select id="ad" style="width:auto;display:inline-block" onchange="db.cfg=Object.assign(db.cfg||{},{days:+this.value});save();render()">${[1,2,3,5,7].map(d=>`<option value="${d}" ${d==AD()?'selected':''}>${d} dia${d>1?'s':''} de antecedência</option>`).join('')}</select></div></div>${all||`<div class="w"><div class="em">Tudo em dia. Nenhuma parcela atrasada ou vencendo nos próximos ${AD()} dias.</div></div>`}`}
+return`<div class="bar"><h2>Alertas de vencimento</h2><div><label for="ad" style="display:inline;margin-right:6px">Avisar com</label><select id="ad" style="width:auto;display:inline-block" onchange="localStorage.setItem('cdays',this.value);db.cfg.days=+this.value;render()">${[1,2,3,5,7].map(d=>`<option value="${d}" ${d==AD()?'selected':''}>${d} dia${d>1?'s':''} de antecedência</option>`).join('')}</select></div></div>${all||`<div class="w"><div class="em">Tudo em dia. Nenhuma parcela atrasada ou vencendo nos próximos ${AD()} dias.</div></div>`}`}
 let PM=false,CL=null;
 const dg=s=>String(s||'').replace(/\D/g,'');
 const pinOf=c=>{if(!c.pin){c.pin=String(Math.floor(1e5+Math.random()*9e5));save()}return c.pin};
@@ -181,7 +181,7 @@ return`<div class="sg" style="margin-bottom:14px"><h3>Empréstimo de ${R(l.princ
 <div class="w"><table><tr><th>Parcela</th><th>Vencimento</th><th>Valor</th><th>Situação</th></tr>${ps.map(p=>`<tr><td>${p.n}</td><td>${D(p.due)}</td><td>${R(p.amt)}</td><td>${rem(p)<.005?tag('Quitado'):p.due<today()?tag('Atrasado'):tag('Em dia')}</td></tr>`).join('')}</table></div></div>`}
 function phome(c){const ls=db.loans.filter(l=>l.cid==c.id),rq=(db.requests||[]).filter(r=>r.cid==c.id),pend=ls.filter(l=>l.released===false),ok=docOk(c);
 const bx=(t,b)=>`<div class="sg" style="margin-bottom:14px"><h3>${t}</h3>${b}</div>`,li=(o,t)=>`<li style="color:${o?'var(--ok)':'var(--bad)'}">${o?'✔':'✖'} ${t}</li>`;
-return`<div class="bar"><h2>Olá, ${esc(c.name.split(' ')[0])}</h2><button class="s" onclick="CL=null;render()">Sair</button></div>`+
+return`<div class="bar"><h2>Olá, ${esc(c.name.split(' ')[0])}</h2><button class="s" onclick="logout()">Sair</button></div>`+
 (pend.length?bx('Pendências para liberar seu empréstimo',pend.map(l=>`<p><b>${R(l.principal)}</b> em ${l.parcels.length} parcelas</p><ul style="margin:0 0 8px;padding-left:18px">${li(ok,'Documento com foto e comprovante de endereço')}${li(!!l.sig,'Contrato assinado')}</ul><div class="ac"><button class="b" onclick="docForm('${c.id}','')">Enviar documentos</button><button class="s" onclick="contract('${l.id}')">${l.sig?'Ver contrato':'Ler e assinar contrato'}</button></div>`).join('')+'<p style="color:var(--mut);font-size:13px">Depois de enviar tudo, o credor analisa e libera o valor.</p>'):'')+
 ls.filter(l=>l.released!==false).map(pcard).join('')+
 bx('Solicitar empréstimo',`<div class="r">${F('Valor desejado (R$)','rv','','number','step="0.01"')}${F('Nº de parcelas','rn','5','number')}</div>${F('Para que vai usar? (opcional)','ro')}<p id="rme" style="color:var(--bad)"></p><button class="b" onclick="sendReq('${c.id}')">Enviar solicitação</button>${rq.length?'<div class="w" style="margin-top:12px"><table>'+rq.slice().reverse().map(r=>`<tr><td>${D(r.date)}</td><td>${R(r.valor)} em ${r.n}x</td><td><span class="t ${r.status=='Aprovada'?'ok':r.status=='Recusada'?'at':'wn'}">${r.status}</span></td></tr>`).join('')+'</table></div>':''}`)}
@@ -230,12 +230,14 @@ const ts=new Date().toISOString(),sig=$('#cv').toDataURL('image/png');let h='ind
 try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode($('.ct').textContent+ts+sig+S.photo));h=[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('')}catch(e){}
 l.sig={img:sig,photo:S.photo,loc:S.loc,ts,hash:h,ua:navigator.userAgent.slice(0,90),dev:{tz:Intl.DateTimeFormat().resolvedOptions().timeZone,lang:navigator.language,scr:screen.width+'x'+screen.height}};save();contract(id)}
 function evid(l){const s=l.sig,g=s.loc&&!s.loc.fail?`<a class="s" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${s.loc.lat},${s.loc.lng}">${s.loc.lat.toFixed(5)}, ${s.loc.lng.toFixed(5)} (±${s.loc.acc} m)</a>`:'não capturada (modo teste)';
-return`<div class="sg"><h3>Contrato assinado</h3><div class="ev"><div style="background:#fff;border-radius:8px;padding:6px"><img src="${s.img}" alt="Assinatura" style="width:100%"></div><img src="${s.photo}" alt="Foto do devedor" style="height:120px;border-radius:8px"></div><p>Assinado em <b>${new Date(s.ts).toLocaleString('pt-BR')}</b></p><p>Localização: ${g}</p><p>Código de integridade (SHA-256):<br><code style="word-break:break-all;font-size:11px">${s.hash}</code></p><p style="font-size:12px;color:var(--mut)">Dispositivo: ${esc(s.ua)}${s.dev?`<br>Fuso: ${esc(s.dev.tz)} · Idioma: ${esc(s.dev.lang)} · Tela: ${esc(s.dev.scr)}`:''}</p>${s.dev&&!/^America\//.test(s.dev.tz)?'<p style="color:var(--bad);font-size:13px">⚠ O fuso horário do aparelho não é do Brasil. Confira com o comprovante de endereço.</p>':''}</div>`}
+return`<div class="sg"><h3>Contrato assinado</h3><div class="ev"><div style="background:#fff;border-radius:8px;padding:6px"><img src="${s.img}" alt="Assinatura" style="width:100%"></div><img src="${s.photo}" alt="Foto do devedor" style="height:120px;border-radius:8px"></div><p>Assinado em <b>${new Date(s.ts).toLocaleString('pt-BR')}</b></p><p>Localização: ${g}</p>${s.ip?`<p>IP registrado pelo servidor: <b>${esc(s.ip)}</b></p>`:''}<p>Código de integridade (SHA-256):<br><code style="word-break:break-all;font-size:11px">${s.hash}</code></p><p style="font-size:12px;color:var(--mut)">Dispositivo: ${esc(s.ua)}${s.dev?`<br>Fuso: ${esc(s.dev.tz)} · Idioma: ${esc(s.dev.lang)} · Tela: ${esc(s.dev.scr)}`:''}</p>${s.dev&&!/^America\//.test(s.dev.tz)?'<p style="color:var(--bad);font-size:13px">⚠ O fuso horário do aparelho não é do Brasil. Confira com o comprovante de endereço.</p>':''}</div>`}
 function vSim(){setTimeout(prev,0);return`<div class="bar"><h2>Simulador</h2></div><div style="background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px">${LF(1)}</div><div class="w" id="sd" style="margin-top:12px"></div>`}
 function vBackup(){setTimeout(()=>{$('#bk').value=JSON.stringify(db)},0);return`<div class="bar"><h2>Backup dos dados</h2></div><div style="background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px"><p style="margin-top:0">Os dados ficam só neste navegador. Copie o texto abaixo para guardar uma cópia, ou cole uma cópia anterior para restaurar.</p><textarea id="bk" rows="8"></textarea><div class="ac" style="margin-top:10px"><button class="b" onclick="restore()">Restaurar a partir do texto</button><button class="s d" onclick="wipe()">Apagar todos os dados</button></div><p id="bm" style="color:var(--mut)"></p></div>`}
 function restore(){try{const d=JSON.parse($('#bk').value);if(!d.clients||!d.loans)throw 0;db=d;save();$('#bm').textContent='Dados restaurados.'}catch(e){$('#bm').textContent='Texto inválido. Cole exatamente o backup copiado.'}}
 function wipe(){M(`<h2>Apagar tudo?</h2><p>Clientes e empréstimos serão removidos deste navegador.</p><div class="ac"><button class="b" style="background:var(--bad)" onclick="db={clients:[],loans:[]};save();X();render()">Apagar todos os dados</button><button class="s" onclick="X()">Cancelar</button></div>`)}
-render();
 </script>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="credix.js"></script>
 </body>
 </html>
