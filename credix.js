@@ -44,7 +44,8 @@ async function boot(){$('#c').innerHTML='<div class="em">Carregando...</div>';
 const s=await sb.auth.getSession();if(!s.data.session)return authView();
 try{await start(s.data.session.user)}catch(e){fatal(e.message||String(e))}}
 async function start(user){const sel='role,tenant_id,full_name';
-let{data:p}=await sb.from('profiles').select(sel).eq('id',user.id).maybeSingle();
+let{data:p,error:pe}=await sb.from('profiles').select(sel).eq('id',user.id).maybeSingle();
+if(pe)return fatal('Erro ao ler seu perfil: '+pe.message+' (código '+(pe.code||'?')+'). Rode o arquivo 003_permissoes_e_admin.sql no Supabase.');
 if(!p){const pend=JSON.parse(localStorage.getItem('cpend')||'null');
 if(!pend)return fatal('Sua conta ainda não está vinculada a uma empresa. Use o link enviado pela empresa para criar a conta de cliente.');
 const r=pend.t=='emp'?await sb.rpc('register_tenant',{p_name:pend.name,p_slug:pend.slug}):await sb.rpc('register_client',{p_slug:pend.slug,p_name:pend.name,p_cpf:pend.cpf,p_phone:pend.phone,p_code:pend.code||null});
