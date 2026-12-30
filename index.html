@@ -1055,48 +1055,79 @@ body:not(.auth) #c .quickActions {
   display: none !important;
 }
 
-/* Atmosfera 3D viva — geometria, partículas e luz em movimento, sem camada opaca. */
+/* CREDIX — atmosfera financeira: candles, tendência e volume em neon */
 body:not(.auth) { isolation:isolate; background-color:#080e18 !important; }
 #credix-atmosphere {
   position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; contain:strict;
   background:
-    radial-gradient(ellipse at 14% 20%,rgba(24,111,170,.18),transparent 34%),
-    radial-gradient(ellipse at 82% 72%,rgba(173,126,43,.14),transparent 38%),
-    radial-gradient(ellipse at 52% 110%,rgba(30,104,113,.15),transparent 44%),
-    linear-gradient(145deg,#080e18 0%,#0b1421 48%,#0a101a 100%);
+    radial-gradient(ellipse at 18% 22%,rgba(0,174,255,.12),transparent 38%),
+    radial-gradient(ellipse at 84% 68%,rgba(224,173,64,.095),transparent 40%),
+    linear-gradient(145deg,#070d17 0%,#0a1422 52%,#080f1a 100%);
 }
 #credix-atmosphere::before {
-  content:"";position:absolute;inset:-25%;opacity:.52;
-  background-image:linear-gradient(rgba(108,166,211,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(108,166,211,.09) 1px,transparent 1px);
-  background-size:62px 62px;transform:perspective(700px) rotateX(58deg) scale(1.5) translateY(13%);
-  transform-origin:center bottom;mask-image:linear-gradient(to bottom,transparent 0%,#000 25%,#000 72%,transparent 100%);
-  animation:credixGridDrift 24s linear infinite;
+  content:""; position:absolute; inset:0; opacity:.26;
+  background-image:linear-gradient(rgba(91,158,207,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(91,158,207,.12) 1px,transparent 1px);
+  background-size:58px 58px;
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 18%,#000 82%,transparent 100%);
+  animation:credixMarketGrid 28s linear infinite;
 }
 #credix-atmosphere::after {
-  content:"";position:absolute;inset:0;opacity:.48;
-  background:linear-gradient(112deg,transparent 10%,rgba(73,164,222,.055) 32%,transparent 48%,rgba(229,185,94,.045) 70%,transparent 88%);
-  background-size:220% 100%;animation:credixAurora 18s ease-in-out infinite alternate;
+  content:""; position:absolute; left:-30%; top:0; width:28%; height:100%;
+  background:linear-gradient(90deg,transparent,rgba(30,190,255,.055),rgba(239,194,91,.075),transparent);
+  filter:blur(16px); transform:skewX(-18deg);
+  animation:credixMarketScan 17s ease-in-out infinite;
 }
-#credix-atmosphere .orb {position:absolute;display:block;border-radius:50%;filter:blur(1px);mix-blend-mode:screen;will-change:transform;}
-#credix-atmosphere .orb-a {width:390px;height:390px;left:-115px;top:8%;background:radial-gradient(circle at 42% 42%,rgba(48,159,230,.28),rgba(39,111,174,.10) 42%,transparent 72%);animation:credixFloatA 19s ease-in-out infinite alternate;}
-#credix-atmosphere .orb-b {width:470px;height:470px;right:-175px;top:26%;background:radial-gradient(circle at 48% 48%,rgba(226,179,82,.23),rgba(174,126,43,.075) 44%,transparent 72%);animation:credixFloatB 23s ease-in-out infinite alternate;}
-#credix-atmosphere .orb-c {width:290px;height:290px;left:40%;bottom:-165px;background:radial-gradient(circle,rgba(55,205,190,.20),rgba(48,139,146,.055) 48%,transparent 72%);animation:credixFloatC 17s ease-in-out infinite alternate;}
-#credix-atmosphere .glint {position:absolute;width:4px;height:4px;border-radius:50%;background:#f4d58c;box-shadow:0 0 10px 3px rgba(231,189,99,.38),0 0 28px 8px rgba(70,158,210,.16);animation:credixGlint 7s ease-in-out infinite alternate;}
-#credix-atmosphere .glint.g1{left:18%;top:23%}#credix-atmosphere .glint.g2{left:72%;top:18%;animation-delay:-3s}#credix-atmosphere .glint.g3{left:83%;top:72%;animation-delay:-5s}
-#credix-atmosphere .orbit {position:absolute;width:clamp(210px,27vw,430px);height:clamp(210px,27vw,430px);border:1px solid rgba(101,181,225,.13);border-radius:50%;box-shadow:0 0 34px rgba(64,148,205,.055),inset 0 0 30px rgba(64,148,205,.035);transform:rotateX(66deg) rotateZ(-22deg);}
-#credix-atmosphere .orbit.o1{left:8%;top:16%;animation:credixOrbit 34s linear infinite}
-#credix-atmosphere .orbit.o2{right:9%;bottom:3%;width:clamp(180px,21vw,330px);height:clamp(180px,21vw,330px);border-color:rgba(226,179,82,.14);animation:credixOrbit 27s linear infinite reverse}
-#credix-atmosphere .particle {position:absolute;width:5px;height:5px;border-radius:50%;background:rgba(119,198,239,.9);box-shadow:0 0 13px 3px rgba(68,164,222,.48);animation:credixParticle 13s ease-in-out infinite alternate;}
-#credix-atmosphere .particle:nth-of-type(9){left:12%;top:68%;animation-delay:-2s}.particle:nth-of-type(10){left:28%;top:34%;animation-delay:-7s}.particle:nth-of-type(11){left:44%;top:76%;animation-delay:-4s}.particle:nth-of-type(12){left:61%;top:28%;animation-delay:-9s}.particle:nth-of-type(13){left:78%;top:48%;animation-delay:-5s}.particle:nth-of-type(14){left:91%;top:20%;animation-delay:-11s}
-body:not(.auth)>header.top,body:not(.auth)>nav,body:not(.auth)>main{position:relative;z-index:1;}
-@keyframes credixGridDrift{from{background-position:0 0,0 0}to{background-position:0 62px,62px 0}}
-@keyframes credixAurora{from{background-position:100% 0;opacity:.28}to{background-position:0 0;opacity:.62}}
-@keyframes credixFloatA{from{transform:translate3d(0,0,0) scale(.9)}to{transform:translate3d(145px,85px,0) scale(1.12)}}
-@keyframes credixFloatB{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-150px,-90px,0) scale(.88)}}
-@keyframes credixFloatC{from{transform:translate3d(-30px,0,0)}to{transform:translate3d(85px,-95px,0)}}
-@keyframes credixGlint{from{opacity:.22;transform:translate3d(0,0,0) scale(.7)}to{opacity:1;transform:translate3d(35px,-28px,0) scale(1.7)}}
-@keyframes credixOrbit{from{rotate:0deg}to{rotate:360deg}}
-@keyframes credixParticle{from{transform:translate3d(0,0,0) scale(.7);opacity:.35}to{transform:translate3d(50px,-55px,0) scale(1.5);opacity:.95}}
+#credix-atmosphere .market-scene {
+  position:absolute; inset:0; width:100%; height:100%;
+  opacity:.78; overflow:visible;
+}
+#credix-atmosphere .chart-line {
+  fill:none; stroke:#35c8ff; stroke-width:2.1; stroke-linecap:round; stroke-linejoin:round;
+  stroke-dasharray:1800; stroke-dashoffset:1800;
+  filter:drop-shadow(0 0 5px rgba(40,195,255,.95)) drop-shadow(0 0 13px rgba(40,195,255,.5));
+  animation:credixLineReveal 8s ease-in-out infinite alternate;
+}
+#credix-atmosphere .chart-line.gold {
+  stroke:#e9bd61; stroke-width:1.55; opacity:.8;
+  filter:drop-shadow(0 0 5px rgba(233,189,97,.8));
+  animation-duration:11s; animation-delay:-4s;
+}
+#credix-atmosphere .chart-area { fill:url(#credixAreaBlue); opacity:.24; }
+#credix-atmosphere .chart-area.gold { fill:url(#credixAreaGold); opacity:.13; }
+#credix-atmosphere .candle { stroke-width:1.5; filter:drop-shadow(0 0 4px currentColor); opacity:.75; }
+#credix-atmosphere .up { color:#35e0b2; stroke:#35e0b2; fill:rgba(53,224,178,.25); }
+#credix-atmosphere .down { color:#ff6487; stroke:#ff6487; fill:rgba(255,100,135,.22); }
+#credix-atmosphere .volume { opacity:.25; animation:credixVolume 3.2s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:bottom; }
+#credix-atmosphere .volume:nth-child(2n) { animation-delay:-1.3s; }
+#credix-atmosphere .volume:nth-child(3n) { animation-delay:-2.1s; }
+#credix-atmosphere .market-dot {
+  fill:#b7f1ff; filter:drop-shadow(0 0 5px #35c8ff) drop-shadow(0 0 12px #35c8ff);
+  animation:credixDotPulse 2.8s ease-in-out infinite alternate;
+}
+#credix-atmosphere .market-dot.d2 { animation-delay:-1.4s; fill:#ffe0a0; }
+#credix-atmosphere .market-label {
+  fill:rgba(151,194,224,.55); font:10px ui-monospace,SFMono-Regular,monospace;
+  letter-spacing:1.4px;
+}
+#credix-atmosphere .chart-group-a { animation:credixChartFloatA 25s ease-in-out infinite alternate; }
+#credix-atmosphere .chart-group-b { animation:credixChartFloatB 31s ease-in-out infinite alternate; }
+@keyframes credixMarketGrid { from{background-position:0 0,0 0} to{background-position:0 58px,58px 0} }
+@keyframes credixMarketScan { 0%,12%{transform:translateX(-10%) skewX(-18deg);opacity:0} 35%{opacity:.7} 85%,100%{transform:translateX(520%) skewX(-18deg);opacity:0} }
+@keyframes credixLineReveal { 0%{stroke-dashoffset:1800;opacity:.18} 48%{stroke-dashoffset:0;opacity:.88} 100%{stroke-dashoffset:-180;opacity:.48} }
+@keyframes credixVolume { from{transform:scaleY(.58);opacity:.12} to{transform:scaleY(1.15);opacity:.34} }
+@keyframes credixDotPulse { from{opacity:.38;r:3} to{opacity:1;r:5} }
+@keyframes credixChartFloatA { from{transform:translate3d(-1.5%,0,0)} to{transform:translate3d(1.5%,-1.2%,0)} }
+@keyframes credixChartFloatB { from{transform:translate3d(1%,1%,0)} to{transform:translate3d(-1%,-1%,0)} }
+body:not(.auth)>header.top,body:not(.auth)>nav,body:not(.auth)>main { position:relative; z-index:1; }
+@media(max-width:860px) {
+  #credix-atmosphere .market-scene { opacity:.48; }
+  #credix-atmosphere .market-label { font-size:13px; }
+  #credix-atmosphere::before { opacity:.18; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #credix-atmosphere *,#credix-atmosphere::before,#credix-atmosphere::after { animation:none!important; }
+  .k,.cd { transition:none!important; }
+}
 /* Cartões com material translúcido, contorno luminoso e relevo. */
 .k,.cd,.sg,.w,.hero2{background:linear-gradient(145deg,rgba(23,36,53,.94),rgba(12,21,33,.96)) !important;border:1px solid rgba(126,164,201,.22) !important;box-shadow:0 3px 8px rgba(0,0,0,.26),0 16px 34px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.075),inset 0 -1px 0 rgba(0,0,0,.28) !important;}
 .k{transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease !important;}
@@ -1497,7 +1528,40 @@ function wipe(){M(`<h2>Apagar tudo?</h2><p>Clientes e empréstimos serão removi
       const atmosphere=document.createElement('div');
       atmosphere.id='credix-atmosphere';
       atmosphere.setAttribute('aria-hidden','true');
-      atmosphere.innerHTML='<span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span><span class="orbit o1"></span><span class="orbit o2"></span><span class="glint g1"></span><span class="glint g2"></span><span class="glint g3"></span><span class="particle"></span><span class="particle"></span><span class="particle"></span><span class="particle"></span><span class="particle"></span><span class="particle"></span>';
+      atmosphere.innerHTML = `
+        <svg class="market-scene" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="credixAreaBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#20bfff" stop-opacity=".42"/><stop offset="1" stop-color="#20bfff" stop-opacity="0"/></linearGradient>
+            <linearGradient id="credixAreaGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9bd61" stop-opacity=".34"/><stop offset="1" stop-color="#e9bd61" stop-opacity="0"/></linearGradient>
+          </defs>
+          <g class="chart-group-a" transform="translate(30 90)">
+            <text class="market-label" x="55" y="28">CREDIX / FINANCIAL FLOW</text>
+            <path class="chart-area" d="M40 330 L110 305 165 315 225 250 285 270 350 210 415 230 480 170 545 190 610 130 675 155 740 95 805 118 870 65 935 90 1000 45 1065 70 1130 25 1195 55 1260 5 L1260 360 L40 360Z"/>
+            <path class="chart-line" d="M40 330 L110 305 165 315 225 250 285 270 350 210 415 230 480 170 545 190 610 130 675 155 740 95 805 118 870 65 935 90 1000 45 1065 70 1130 25 1195 55 1260 5"/>
+            <path class="chart-line gold" d="M40 390 L110 375 165 385 225 350 285 358 350 320 415 335 480 290 545 302 610 265 675 275 740 238 805 252 870 220 935 236 1000 205 1065 214 1130 180 1195 196 1260 165"/>
+            <circle class="market-dot" cx="740" cy="95" r="4"/><circle class="market-dot d2" cx="1130" cy="25" r="4"/>
+            <g transform="translate(60 470)">
+              <rect class="volume" x="0" y="68" width="10" height="42" rx="2" fill="#35c8ff"/>
+              <rect class="volume" x="24" y="44" width="10" height="66" rx="2" fill="#35c8ff"/>
+              <rect class="volume" x="48" y="76" width="10" height="34" rx="2" fill="#e9bd61"/>
+              <rect class="volume" x="72" y="25" width="10" height="85" rx="2" fill="#35c8ff"/>
+              <rect class="volume" x="96" y="55" width="10" height="55" rx="2" fill="#35c8ff"/>
+              <rect class="volume" x="120" y="12" width="10" height="98" rx="2" fill="#35c8ff"/>
+              <rect class="volume" x="144" y="48" width="10" height="62" rx="2" fill="#e9bd61"/>
+              <rect class="volume" x="168" y="34" width="10" height="76" rx="2" fill="#35c8ff"/>
+              <rect class="volume" x="192" y="65" width="10" height="45" rx="2" fill="#35c8ff"/>
+              <rect class="volume" x="216" y="20" width="10" height="90" rx="2" fill="#35c8ff"/>
+            </g>
+          </g>
+          <g class="chart-group-b" transform="translate(120 560) scale(.82)">
+            <text class="market-label" x="65" y="10">MARKET PULSE / XAU • CASH FLOW</text>
+            <path class="chart-area gold" d="M20 220 L90 195 160 210 230 160 300 180 370 130 440 148 510 92 580 112 650 70 720 95 790 48 860 70 930 30 1000 50 1070 12 L1070 260 L20 260Z"/>
+            <path class="chart-line gold" d="M20 220 L90 195 160 210 230 160 300 180 370 130 440 148 510 92 580 112 650 70 720 95 790 48 860 70 930 30 1000 50 1070 12"/>
+            <g class="candle up"><path d="M90 155V235 M82 175H98V215H82Z"/><path d="M170 130V210 M162 150H178V190H162Z"/><path d="M250 110V190 M242 125H258V170H242Z"/><path d="M330 90V165 M322 105H338V148H322Z"/><path d="M410 65V145 M402 82H418V128H402Z"/><path d="M490 42V120 M482 58H498V105H482Z"/></g>
+            <g class="candle down"><path d="M130 165V245 M122 185H138V225H122Z"/><path d="M290 125V205 M282 145H298V185H282Z"/><path d="M450 75V155 M442 95H458V135H442Z"/><path d="M530 55V130 M522 70H538V115H522Z"/></g>
+            <circle class="market-dot d2" cx="930" cy="30" r="5"/>
+          </g>
+        </svg>`;
       document.body.prepend(atmosphere);
     }
 
