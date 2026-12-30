@@ -1,31 +1,31 @@
 {
   "name": "Credix",
   "short_name": "Credix",
-  "description": "Gestão de empréstimos",
+  "description": "Plataforma de gestão de crédito, clientes, contratos, parcelas e recebimentos.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f5f3ee",
-  "theme_color": "#14110a",
+  "background_color": "#0b0c0f",
+  "theme_color": "#0b0c0f",
   "lang": "pt-BR",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "icon-192.webp",
       "sizes": "192x192",
-      "type": "image/png",
+      "type": "image/webp",
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "icon-512.webp",
       "sizes": "512x512",
-      "type": "image/png",
+      "type": "image/webp",
       "purpose": "any"
     },
     {
-      "src": "icon-maskable-512.png",
+      "src": "icon-maskable-512.webp",
       "sizes": "512x512",
-      "type": "image/png",
+      "type": "image/webp",
       "purpose": "maskable"
     }
   ]

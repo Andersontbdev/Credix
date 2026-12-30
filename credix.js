@@ -4,6 +4,7 @@ const CFG=(()=>{const c=window.CREDIX_CONFIG||{},u=String(c.url||'').trim().repl
 var ROLE=null,TEN=null,ME=null,TLIST=[];
 let sb=null;
 const SLUG=(new URLSearchParams(location.search).get('empresa')||'').toLowerCase();
+const COD=(new URLSearchParams(location.search).get('cod')||'').replace(/\D/g,'').slice(0,6);
 const TY={simple:'s',compound:'c',price:'p'},TYR={s:'simple',c:'compound',p:'price'};
 const PR={monthly:'m',biweekly:'q',weekly:'w',daily:'d'},PRR={m:'monthly',q:'biweekly',w:'weekly',d:'daily'};
 const DKM={id_front:'rg',id_back:'rgv',address_proof:'end',selfie_id:'self'},DKR={rg:'id_front',rgv:'id_back',end:'address_proof',self:'selfie_id'};
@@ -21,8 +22,8 @@ const fatal=m=>{document.body.className='auth';$('#nv').innerHTML='';$('#c').inn
 /* ---------- login e cadastro ---------- */
 function authView(mode){mode=mode||(SLUG?'cli':'in');document.body.className='auth';setSub('');applyBrand();
 $('#nv').innerHTML='';$('#bell').style.display='none';$('#lo').style.display='none';
-const t={in:'Entrar',cli:'Criar conta de cliente',emp:'Criar conta da empresa'}[mode];
-const extra=mode=='emp'?F('Nome da empresa','an','')+F('Endereço do seu link (letras e números)','as','','text',SLUGIN):mode=='cli'?F('Nome completo','an','')+'<div class="r">'+F('CPF (só números)','ac','')+F('Telefone','ap','','tel')+'</div>'+F('Código de convite (se a empresa já te cadastrou)','ak',''):'';
+const t={in:'Entrar',cli:'Criar sua conta',emp:'Criar conta da empresa'}[mode];
+const extra=mode=='emp'?F('Nome da empresa','an','')+F('Endereço do seu link (letras e números)','as','','text',SLUGIN):mode=='cli'?'<p class="stp">Passo 1 de 3 · Seus dados</p>'+F('Nome completo','an','')+'<div class="r">'+F('CPF (só números)','ac','')+F('Telefone com DDD','ap','','tel')+'</div>'+(COD?`<input type="hidden" id="ak" value="${esc(COD)}">`:`<details style="margin-top:8px"><summary style="cursor:pointer;color:var(--mut);font-size:13px">Tenho um código de convite</summary>${F('Código de convite','ak','')}</details>`):'';
 const links=mode=='in'?(SLUG?`<a href="#" onclick="authView('cli');return false">Sou cliente: criar minha conta</a> · `:'')+`<a href="#" onclick="authView('emp');return false">Quero usar o Credix na minha empresa</a>`:`<a href="#" onclick="authView('in');return false">Já tenho conta: entrar</a>`;
 $('#c').innerHTML=`<div style="max-width:440px;margin:24px auto">${heroHtml()}<div class="sg"><h2>${t}</h2>${extra}${F('E-mail','ae','','email')}${F('Senha (mínimo 6 caracteres)','aw','','password')}<p id="am" style="color:var(--bad)"></p><button class="b" onclick="authGo('${mode}')">${t}</button><p style="margin-top:14px;font-size:13px">${links}</p><p style="font-size:11px;color:var(--mut);margin:10px 0 0">Conectado a: ${esc(window.SB_URL||'')}</p></div></div>`}
 async function authGo(mode){const m=$('#am'),e=$('#ae').value.trim(),w=$('#aw').value;m.textContent='';
@@ -32,6 +33,7 @@ if(mode=='in'){const r=await sb.auth.signInWithPassword({email:e,password:w});if
 const pend=mode=='emp'?{t:'emp',name:$('#an').value.trim(),slug:$('#as').value}:{t:'cli',slug:SLUG,name:$('#an').value.trim(),cpf:dg($('#ac').value),phone:$('#ap').value,code:$('#ak').value.trim()};
 if(mode=='emp'&&(pend.name.length<2||pend.slug.length<3)){m.textContent='Informe o nome da empresa e um endereço com 3 letras ou mais.';return}
 if(mode=='cli'&&(!pend.name||pend.cpf.length!=11)){m.textContent='Informe seu nome e um CPF com 11 números.';return}
+if(mode=='cli'){const ck=await sb.rpc('invite_check',{p_slug:SLUG,p_cpf:pend.cpf,p_code:pend.code||null});if(!ck.error&&ck.data){m.textContent=ck.data;return}}
 localStorage.setItem('cpend',JSON.stringify(pend));
 const r=await sb.auth.signUp({email:e,password:w});if(r.error)throw r.error;
 if(r.data.session)return boot();
@@ -72,7 +74,7 @@ db.clients=c.data.map(x=>({id:x.id,name:x.name,phone:x.phone,doc:fc(x.cpf),rg:x.
 const byL={};i.data.forEach(x=>(byL[x.loan_id]=byL[x.loan_id]||[]).push({id:x.id,n:x.n,due:x.due_date,amt:+x.amount,paid:+x.paid_amount,extra:+x.fees_paid}));
 const ks={};k.data.forEach(x=>ks[x.loan_id]=x);
 db.loans=await Promise.all(l.data.map(async x=>{const ps=byL[x.id]||[],s=ks[x.id];let sig;
-if(s){const[a,b]=await Promise.all([sgn(s.signature_path),sgn(s.selfie_path)]);sig={img:a,photo:b,loc:s.lat==null?{fail:1}:{lat:+s.lat,lng:+s.lng,acc:Math.round(+s.accuracy_m||0)},ts:s.signed_at,hash:s.doc_hash,ua:s.user_agent||'',ip:s.ip,dev:s.timezone?{tz:s.timezone,lang:'—',scr:'—'}:null}}
+if(s){const[a,b]=await Promise.all([sgn(s.signature_path),sgn(s.selfie_path)]);sig={img:a,photo:b,loc:s.lat==null?{fail:1}:{lat:+s.lat,lng:+s.lng,acc:Math.round(+s.accuracy_m||0)},ts:s.signed_at,hash:s.doc_hash,ua:s.user_agent||'',ip:s.ip,contractText:s.contract_text||null,contractVersion:s.contract_version||null,signerName:s.signer_name||null,dev:s.timezone?{tz:s.timezone,lang:'—',scr:'—'}:null}}
 return{id:x.id,cid:x.client_id,principal:+x.principal,rate:+x.rate,type:TY[x.interest_type],per:PR[x.period],date:x.start_date,multa:+x.late_fee_pct,mora:+x.late_interest_pct,total:ps.reduce((a,p)=>a+p.amt,0),released:x.status!='awaiting_release',relAt:x.released_at,parcels:ps,sig}}));
 db.requests=r.data.map(x=>({id:x.id,cid:x.client_id,valor:+x.amount,n:x.installments_wanted,obs:x.purpose||'',date:x.created_at.slice(0,10),status:RQ[x.status]}));
 if(ROLE=='client'){PM=true;CL=db.clients[0]?db.clients[0].id:null}
@@ -97,7 +99,7 @@ async function delClient(id){if(db.loans.some(l=>l.cid==id))return alert2('Este 
 const r=await sb.from('clients').delete().eq('id',id);if(r.error)return alert2(r.error.message);X();await loadAll()}
 function accessInfo(cid){const c=db.clients.find(x=>x.id==cid),link=location.origin+location.pathname+'?empresa='+TEN.slug;
 if(c.linked)return M(`<h2>Acesso do cliente</h2><p>${esc(c.name)} já criou a conta e entra pelo link:</p><p style="word-break:break-all"><b>${esc(link)}</b></p><button class="s" onclick="X()">Fechar</button>`);
-const msg=`Olá ${c.name}! Crie seu acesso ao portal para enviar documentos, assinar o contrato e acompanhar seu empréstimo: ${link}\nUse seu CPF e este código de convite: ${c.pin}`;
+const msg=`Olá ${c.name}! Para liberar seu empréstimo, abra o link, preencha seus dados, tire as fotos e assine o contrato: ${link}&cod=${c.pin}`;
 M(`<h2>Convite do cliente</h2><div class="pv">Código de convite: <b>${esc(c.pin)}</b><br>CPF cadastrado: <b>${esc(c.doc||'cadastre o CPF do cliente')}</b></div><p style="color:var(--mut);font-size:13px">O cliente abre o link, cria a conta com o mesmo CPF e este código, e os dados dele se ligam ao cadastro que você fez.</p><p style="word-break:break-all;font-size:13px">${esc(link)}</p><div class="ac" style="margin-top:12px">${c.phone?`<a class="s" target="_blank" rel="noopener" href="${wa(c,msg)}">Enviar convite no WhatsApp</a>`:''}<button class="s" onclick="X()">Fechar</button></div>`)}
 
 /* ---------- emprestimos, pagamentos, contrato ---------- */
@@ -112,14 +114,6 @@ async function rmLoan(id){const r=await sb.from('loans').delete().eq('id',id);if
 async function pay(id,n){const l=db.loans.find(x=>x.id==id),p=l.parcels.find(x=>x.n==n),x=num('pa'),e=late(l,p);if(x<=0)return alert2('Informe o valor recebido.');
 let paid=p.paid,extra=p.extra||0;if(x>=rem(p)+e-.005){extra+=e;paid=p.amt}else paid+=x;
 const r=await sb.from('installments').update({paid_amount:paid,fees_paid:extra}).eq('id',p.id);if(r.error)return alert2(r.error.message);X();await loadAll()}
-async function doSign(id){const l=db.loans.find(x=>x.id==id);
-if(!S.photo)return alert2('Tire a foto do rosto do devedor.');if(!S.loc)return alert2('Capture a localização.');if(!S.ink)return alert2('Faça a assinatura no quadro.');if(!$('#ag').checked)return alert2('Marque que leu e concorda com o contrato.');
-const sig=$('#cv').toDataURL('image/png'),ts=new Date().toISOString();let h='indisponível';
-try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode($('.ct').textContent+ts+sig+S.photo));h=[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('')}catch(e){}
-try{const base=`${ME.tenant_id}/${l.cid}/contrato-${l.id}`;
-const[a,b]=await Promise.all([up(base+'-assinatura.png',await blobOf(sig),'image/png'),up(base+'-selfie.jpg',await blobOf(S.photo),'image/jpeg')]);
-const r=await sb.from('contracts').insert({loan_id:l.id,tenant_id:ME.tenant_id,signature_path:a,selfie_path:b,lat:S.loc.lat??null,lng:S.loc.lng??null,accuracy_m:S.loc.acc??null,user_agent:navigator.userAgent.slice(0,200),timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,doc_hash:h});
-if(r.error)throw r.error;await loadAll();contract(id)}catch(e){alert2(e.message)}}
 
 /* ---------- solicitacoes ---------- */
 async function sendReq(cid){const v=num('rv'),n=Math.round(num('rn'));if(v<=0||n<1){$('#rme').textContent='Informe o valor e o número de parcelas.';return}
@@ -180,7 +174,9 @@ setTimeout(drawCh,0);
 const lk=ROLE=='owner'?`<div class="cd" style="margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:240px"><b>Link de cadastro dos seus clientes</b><div style="word-break:break-all;color:var(--mut);font-size:13px">${esc(clink())}</div></div><button class="b" onclick="cpy(this)">Copiar link</button><a class="s" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Crie seu acesso para solicitar e acompanhar seu empréstimo: '+clink())}">Enviar por WhatsApp</a></div>`:'';
 return banner()+rqBanner()+licBanner()+lk+
 `<div class="fb"><select aria-label="Período" onchange="dset('p',this.value)">${[3,6,12].map(n=>o(n,'Últimos '+n+' meses',DF.p==n)).join('')}</select><select aria-label="Cliente" onchange="dset('cl',this.value)">${o('','Todos os clientes',!DF.cl)}${db.clients.map(c=>o(c.id,esc(c.name),DF.cl==c.id)).join('')}</select><select aria-label="Situação" onchange="dset('st',this.value)">${o('','Todas as situações',!DF.st)}${['Em dia','Atrasado','Quitado','Aguardando liberação'].map(s=>o(s,s,DF.st==s)).join('')}</select>${chips.map(c=>`<span class="chip">${c}</span>`).join('')}${chips.length?'<button class="s" onclick="dclr()">Limpar filtros</button>':''}</div>
-<div class="g">${k('Capital na rua',R(cap),'','h')}${k('A receber',R(a),'','r2')}${k('Já recebido',R(rec),'var(--ok)','r3')}${k('Em atraso',R(over),'var(--bad)','r4')}${k('Inadimplência',(a?Math.round(over/a*100):0)+'%',over?'var(--bad)':'','r4')}${k('Lucro previsto',R(prof),'var(--gold)','r5')}</div>
+<div class="hero2"><div><span>Capital na rua</span><b>${R(cap)}</b><small>${rel.filter(l=>lstat(l)!='Quitado').length} empréstimos ativos · ${db.clients.length} clientes</small></div><div class="h2g"><div><span>A receber</span><b>${R(a)}</b></div><div><span>Já recebido</span><b>${R(rec)}</b></div><div><span>Lucro previsto</span><b>${R(prof)}</b></div></div></div>
+${ROLE=='owner'?`<div class="qa"><button onclick="loanForm()"><i>＋</i>Novo empréstimo</button><button onclick="go('c');clientForm()"><i>👤</i>Novo cliente</button><button onclick="go('a')"><i>🔔</i>Cobranças</button><button onclick="go('q')"><i>📥</i>Solicitações</button><button onclick="go('s')"><i>🧮</i>Simulador</button></div>`:''}
+<div class="g">${k('Em atraso',R(over),'var(--bad)','r4')}${k('Inadimplência',(a?Math.round(over/a*100):0)+'%',over?'var(--bad)':'','r4')}${k('Clientes',db.clients.length,'','r2')}${k('Empréstimos ativos',rel.filter(l=>lstat(l)!='Quitado').length,'','r3')}</div>
 ${calBox()}<div class="dg"><div class="cd wd"><h3>Fluxo mensal de parcelas · toque numa barra para filtrar o mês</h3><div class="cc"><canvas id="ch1"></canvas></div></div><div class="cd"><h3>Empréstimos por situação · toque para filtrar</h3><div class="cc"><canvas id="ch2"></canvas></div></div><div class="cd"><h3>Maiores saldos devedores · toque para filtrar</h3><div class="cc"><canvas id="ch3"></canvas></div></div></div>
 <div class="bar"><h2>${DF.mo?'Parcelas do mês':'Vencidas e próximos 30 dias'}</h2></div><div class="w">${rows.length?`<table>${rows.slice(0,15).map(i=>arow(i,i.p.due<t?'late':i.p.due==t?'today':'soon')).join('')}</table>`:'<div class="em">Nenhuma parcela neste filtro.</div>'}</div>`}
 function drawCh(){CH.forEach(c=>c.destroy());CH=[];if(typeof Chart==='undefined'||!$('#ch1'))return;
@@ -203,19 +199,19 @@ async function attachDoc(cid,k,back,i){const f=i.files[0];if(!f)return;
 try{const pdf=f.type=='application/pdf';if(pdf&&f.size>5242880)throw new Error('O PDF passa de 5 MB.');
 const path=`${ME.tenant_id}/${cid}/${k}.${pdf?'pdf':'jpg'}`;await up(path,pdf?f:await shrink(f,1400,.7),pdf?'application/pdf':'image/jpeg');
 const r=await sb.from('client_documents').upsert({client_id:cid,tenant_id:ME.tenant_id,kind:DKR[k],storage_path:path},{onConflict:'client_id,kind'});if(r.error)throw r.error;
-await loadAll();docForm(cid,back)}catch(e){alert2(e.message)}}
+await loadAll();if(back!=='w')docForm(cid,back)}catch(e){alert2(e.message)}}
 
 /* ---------- contrato em PDF ---------- */
 const durl=async u=>{const b=await blobOf(u);return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})};
 async function pdfContrato(id){const l=db.loans.find(x=>x.id==id),s=l.sig;if(!window.jspdf||!s)return alert2('Biblioteca de PDF indisponível.');
 try{const d=new window.jspdf.jsPDF({unit:'pt',format:'a4'}),W=d.internal.pageSize.getWidth()-80,tmp=document.createElement('div');
-tmp.innerHTML=cText(l,cl(l.cid),lender()).replace(/<\/p>|<\/li>/g,'\n').replace(/<li>/g,'• ');
+tmp.innerHTML=(s.contractText||cText(l,cl(l.cid),lender())).replace(/<\/p>|<\/li>/g,'\n').replace(/<li>/g,'• ');
 d.setFontSize(10);let y=50;for(const t of d.splitTextToSize(tmp.textContent,W)){if(y>790){d.addPage();y=50}d.text(t,40,y);y+=13}
 d.addPage();d.setFontSize(13);d.text('Comprovante de assinatura eletrônica',40,50);d.setFontSize(10);
 const g=s.loc&&!s.loc.fail?`${s.loc.lat.toFixed(5)}, ${s.loc.lng.toFixed(5)} (±${s.loc.acc} m)`:'não capturada',
 ev=['Assinado em: '+new Date(s.ts).toLocaleString('pt-BR'),'Localização: '+g,'IP (registrado pelo servidor): '+(s.ip||'—'),'Dispositivo: '+s.ua+(s.dev?' | Fuso: '+s.dev.tz:''),'Código SHA-256: '+s.hash];
 y=75;ev.forEach(t=>{for(const x of d.splitTextToSize(t,W)){d.text(x,40,y);y+=13}y+=4});
-d.addImage(await durl(s.img),'PNG',40,y+10,220,63);d.addImage(await durl(s.photo),'JPEG',290,y+10,90,90);
+d.addImage(await durl(s.img),'PNG',40,y+10,220,63);if(s.photo)d.addImage(await durl(s.photo),'JPEG',290,y+10,90,90);
 d.save('contrato-credix-'+id.slice(0,8)+'.pdf')}catch(e){alert2(e.message)}}
 
 /* ---------- marca, Pix, cobranca, calendario e liberacao ---------- */
@@ -265,6 +261,34 @@ return`<div class="cd" style="margin-bottom:14px"><div class="calh"><h3 style="m
 <div class="calg">${['D','S','T','Q','Q','S','S'].map(x=>`<div class="cw">${x}</div>`).join('')}${cells}</div>
 <div class="bar" style="margin:14px 0 8px"><h3 style="margin:0">${title}</h3>${CAL.d?'<button class="s" onclick="calDay(null)">Ver próximos dias</button>':''}</div>
 <div class="w" style="box-shadow:none">${list.length?`<table>${list.slice(0,40).map(([i,k])=>arow(i,k)).join('')}</table>`:'<div class="em">Nenhuma parcela neste período.</div>'}</div></div>`}
+
+/* ---------- cadastro simples do cliente (passo a passo) ---------- */
+const WZK=[['rg','Documento com foto (RG ou CNH)','environment',0],['self','Selfie segurando o documento','user',0]];
+const wzNeed=c=>!(c.docs&&c.docs.rg&&c.docs.self);
+const wzLoan=()=>db.loans.find(l=>l.released===false&&!l.sig);
+function phome(c){return(wzNeed(c)||wzLoan())?wizHtml(c):phome0(c)}
+const stepper=n=>`<div class="stpr">${['Dados','Documentos','Assinatura'].map((t,i)=>`<span class="${i+1<n?'ok':i+1==n?'on':''}">${i+1<n?'✔':i+1} ${t}</span>`).join('')}</div>`;
+function wizHtml(c){const d=c.docs||{},first=esc(c.name.split(' ')[0]);
+if(wzNeed(c))return`${stepper(2)}<div class="sg" style="max-width:560px;margin:0 auto"><h2>Olá, ${first}! Envie suas fotos</h2><p style="color:var(--mut)">São apenas duas etapas. Fotografe o documento com boa luz e depois tire uma selfie segurando o mesmo documento.</p>${WZK.map(([k,n,cam,pdf])=>`<div class="wzc ${d[k]?'done':''}"><div style="flex:1"><b>${n}</b><div style="font-size:12px;color:var(--mut)">${d[k]?'Enviado ✔':'Toque em Enviar'}</div></div>${d[k]&&!d['p_'+k]?`<img src="${d[k]}" alt="">`:''}<label class="lb">${d[k]?'Trocar':'Enviar'}<input type="file" accept="${pdf?'image/*,application/pdf':'image/*'}" ${cam?`capture="${cam}"`:''} hidden onchange="attachDoc('${c.id}','${k}','w',this)"></label></div>`).join('')}<p id="er" style="color:var(--bad)"></p></div>`;
+const l=wzLoan();S={};setTimeout(()=>{if($('#cv'))initSig()},0);
+return`${stepper(3)}<div style="max-width:640px;margin:0 auto"><h2>Último passo: assine o contrato</h2><div class="ct">${cText(l,c,lender())}</div>${signUI(l.id)}</div>`}
+function signUI(id){return`<div class="sg"><h3>Assinatura eletrônica</h3><p style="color:var(--mut);font-size:13px">Confira o contrato acima. Desenhe sua assinatura no campo abaixo e confirme sua concordância.</p><canvas id="cv" width="560" height="160" aria-label="Campo para desenhar assinatura" style="width:100%;height:160px;background:#fff;border:1px solid #d7d7d7;border-radius:10px;touch-action:none"></canvas><div class="ac" style="margin:8px 0"><button class="s" onclick="clrSig()">Limpar assinatura</button></div><label style="display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:13px"><input type="checkbox" id="ag" style="width:auto;min-height:0;margin-top:3px">Declaro que li o contrato, conferi os valores e vencimentos e concordo com as condições apresentadas.</label><p style="font-size:12px;color:var(--mut)">A assinatura será vinculada ao contrato exibido, à sua conta e ao registro de data e hora. A localização poderá ser solicitada como evidência adicional, sem impedir a assinatura se não estiver disponível.</p><button class="b" style="width:100%;padding:13px" onclick="doSign('${id}')">Confirmar e assinar</button></div>`}
+async function doSign(id){const l=db.loans.find(x=>x.id==id),c=db.clients.find(x=>x.id==l.cid);
+if(!S.ink)return alert2('Faça a assinatura no quadro.');if(!$('#ag')?.checked)return alert2('Confirme que leu e concorda com o contrato.');
+let loc={fail:1};try{loc=await new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy)}),no,{enableHighAccuracy:true,timeout:8000}):no())}catch(e){}
+const sig=$('#cv').toDataURL('image/png'),ts=new Date().toISOString(),contractText=$('.ct').innerText.trim();let h='indisponível';
+try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(contractText+'\n'+ts+'\n'+sig+'\n'+ME.id+'\n'+(c.docs.self||'')));h=[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('')}catch(e){}
+try{const a=await up(`${ME.tenant_id}/${c.id}/contrato-${l.id}-assinatura.png`,await blobOf(sig),'image/png');
+const r=await sb.from('contracts').insert({loan_id:l.id,tenant_id:ME.tenant_id,signature_path:a,selfie_path:c.docs.self?`${ME.tenant_id}/${c.id}/self.jpg`:null,lat:loc.lat??null,lng:loc.lng??null,accuracy_m:loc.acc??null,user_agent:navigator.userAgent.slice(0,200),timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,doc_hash:h,contract_text:contractText,contract_version:'credix-2026.1',signer_user_id:ME.id,signer_name:c.name});
+if(r.error)throw r.error;await loadAll();
+if(ROLE=='client')M('<h2>Contrato assinado ✔</h2><p>Pronto! Seu pedido foi enviado. Assim que for liberado, você acompanha tudo por aqui.</p><button class="b" onclick="X()">Ok</button>');else contract(id)}catch(e){alert2(e.message)}}
+
+/* ---------- app instalavel (PWA) ---------- */
+let IP=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();IP=e;const b=$('#inst');if(b)b.style.display=''});
+window.addEventListener('appinstalled',()=>{IP=null;const b=$('#inst');if(b)b.style.display='none'});
+async function instalar(){if(!IP)return;IP.prompt();try{await IP.userChoice}catch(e){}IP=null;$('#inst').style.display='none'}
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 /* ---------- partida ---------- */
 if(typeof supabase==='undefined'){document.body.className='auth';$('#bell').style.display='none';$('#nv').innerHTML='';$('#c').innerHTML='<div class="sg" style="max-width:520px;margin:24px auto"><h2>Não foi possível carregar</h2><p>A biblioteca do Supabase não carregou. Confira a internet, desative bloqueadores de anúncios e atualize a página com Ctrl + F5.</p></div>'}
