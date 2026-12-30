@@ -90,6 +90,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid #d4a72c;border-color:#
 body.auth{background:radial-gradient(900px 380px at 50% -80px,#f1d27a66,transparent),var(--bg)}
 .hero{text-align:center;margin-bottom:18px}.hero .mk{margin:0 auto 10px;width:54px;height:54px;font-size:26px;border-color:#b8860b;color:#9a6f0a;font-weight:800}
 .hero h1{font-size:28px;margin:0;letter-spacing:-.02em}.hero p{color:var(--mut);margin:6px 0 0;font-size:14px}
+.calh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cw{text-align:center;font-size:12px;color:var(--mut);font-weight:700;padding:4px 0}
+.cl0{min-height:54px}.cl{min-height:54px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;cursor:pointer;font:inherit;color:var(--ink)}
+.cl small{font-size:10px;color:var(--mut)}.cl span{background:#d4a72c;color:#17140c;border-radius:99px;font-size:11px;font-weight:800;padding:0 7px;margin-top:2px}
+.cl.at span{background:var(--bad);color:#fff}.cl.hj{border-color:#d4a72c;box-shadow:inset 0 0 0 1px #d4a72c}.cl.sel{background:#17140c;color:#f5d98a}.cl.sel small{color:#cfae5a}
+.mk.sm{width:34px;height:34px;font-size:15px;overflow:hidden;flex:none}.mk img{width:100%;height:100%;object-fit:cover}
+@media(max-width:600px){.cl small{display:none}.cl{min-height:46px}}
 </style>
 </head>
 <body>
@@ -107,7 +114,7 @@ const D=s=>s.split('-').reverse().join('/');
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-const addP=(d,k,p)=>{const x=new Date(d+'T12:00:00');if(p=='m')x.setMonth(x.getMonth()+k);else x.setDate(x.getDate()+k*({w:7,q:15,d:1}[p]));return x.toISOString().slice(0,10)};
+const addP=(d,k,p)=>{const x=new Date(d+'T12:00:00');if(p=='m'){const dy=x.getDate();x.setDate(1);x.setMonth(x.getMonth()+k);x.setDate(Math.min(dy,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()))}else x.setDate(x.getDate()+k*({w:7,q:14,d:1}[p]));return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const PN={m:'mensal',q:'quinzenal',w:'semanal',d:'diária'},TN={s:'Juros simples',c:'Juros compostos (juros sobre juros)',p:'Tabela Price (parcela fixa)'};
 function calc(P,i,n,t){i/=100;let tot,pm;if(t=='s'){tot=P*(1+i*n);pm=tot/n}else if(t=='c'){tot=P*Math.pow(1+i,n);pm=tot/n}else{pm=i?P*i/(1-Math.pow(1+i,-n)):P/n;tot=pm*n}return{tot,pm}}
 const rem=p=>Math.max(0,p.amt-p.paid);
@@ -192,7 +199,7 @@ const tx=[n&&`${n} parcela(s) atrasada(s)`,t&&`${t} vence(m) hoje`,s&&`${s} a ve
 return`<div class="al ${n?'bad':'wn'}" role="button" tabindex="0" onclick="go('a')" onkeydown="if(event.key=='Enter')go('a')">🔔 ${tx}. Toque para ver os alertas.</div>`}
 function arow({l,p},k){const c=cl(l.cid),v=rem(p)+late(l,p),d=Math.round((new Date(p.due)-new Date(today()))/864e5);
 const w=k=='late'?`${-d} dia(s) de atraso`:k=='today'?'vence hoje':d==1?'vence amanhã':`vence em ${d} dias`;
-const msg=`Olá ${c.name}, tudo bem? Passando para lembrar da parcela ${p.n}/${l.parcels.length}, ${k=='late'?'vencida':'com vencimento'} em ${D(p.due)}, no valor de ${R(v)}.`;
+const msg=cobMsg(c,l,p,k,v);
 return`<tr><td><b>${esc(c.name)}</b><br><small style="color:var(--mut)">Parcela ${p.n}/${l.parcels.length} · ${D(p.due)}</small></td><td><span class="t ${k=='late'?'at':k=='today'?'wn':'ok'}">${w}</span></td><td>${R(v)}</td><td class="ac"><button class="s" onclick="payForm('${l.id}',${p.n})">Receber</button>${c.phone?`<a class="s" target="_blank" rel="noopener" href="${wa(c,msg)}">Cobrar no WhatsApp</a>`:''}</td></tr>`}
 function vAlertas(){const a=alerts(),sec=(t,k,c)=>a[k].length?`<div class="bar"><h2>${t} <span class="t ${c}">${a[k].length}</span></h2></div><div class="w"><table>${a[k].map(i=>arow(i,k)).join('')}</table></div><div style="height:16px"></div>`:'';
 const all=sec('Atrasadas','late','at')+sec('Vencem hoje','today','wn')+sec(`Próximos ${AD()} dias`,'soon','ok');

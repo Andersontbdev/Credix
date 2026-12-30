@@ -15,16 +15,16 @@ const SLUGIN=`oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9-]/g
 const sgn=async p=>{if(!p)return null;const r=await sb.storage.from('documents').createSignedUrl(p,3600);return r.data?r.data.signedUrl:null};
 const up=async(p,b,t)=>{const r=await sb.storage.from('documents').upload(p,b,{upsert:true,contentType:t});if(r.error)throw r.error;return p};
 const blobOf=u=>fetch(u).then(r=>r.blob());
-const shrink=(f,m,q)=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(new Error('Imagem inválida')),'image/jpeg',q)};im.onerror=()=>no(new Error('Não foi possível ler a imagem'));im.src=u});
+const shrink=(f,m,q)=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(new Error('Imagem inválida')),'image/jpeg',q)};im.onerror=()=>no(new Error('Não foi possível ler a imagem'));im.src=u});
 const fatal=m=>{document.body.className='auth';$('#nv').innerHTML='';$('#c').innerHTML=`<div class="sg" style="max-width:480px;margin:24px auto"><h2>Atenção</h2><p>${esc(m)}</p><button class="s" onclick="logout()">Sair</button></div>`};
 
 /* ---------- login e cadastro ---------- */
-function authView(mode){mode=mode||(SLUG?'cli':'in');document.body.className='auth';setSub('');
+function authView(mode){mode=mode||(SLUG?'cli':'in');document.body.className='auth';setSub('');applyBrand();
 $('#nv').innerHTML='';$('#bell').style.display='none';$('#lo').style.display='none';
 const t={in:'Entrar',cli:'Criar conta de cliente',emp:'Criar conta da empresa'}[mode];
 const extra=mode=='emp'?F('Nome da empresa','an','')+F('Endereço do seu link (letras e números)','as','','text',SLUGIN):mode=='cli'?F('Nome completo','an','')+'<div class="r">'+F('CPF (só números)','ac','')+F('Telefone','ap','','tel')+'</div>'+F('Código de convite (se a empresa já te cadastrou)','ak',''):'';
 const links=mode=='in'?(SLUG?`<a href="#" onclick="authView('cli');return false">Sou cliente: criar minha conta</a> · `:'')+`<a href="#" onclick="authView('emp');return false">Quero usar o Credix na minha empresa</a>`:`<a href="#" onclick="authView('in');return false">Já tenho conta: entrar</a>`;
-$('#c').innerHTML=`<div style="max-width:440px;margin:24px auto"><div class="hero"><span class="mk">C</span><h1>Credix</h1><p>Gestão de empréstimos completa: contratos, assinatura digital e cobrança em um só lugar.</p></div><div class="sg"><h2>${t}</h2>${extra}${F('E-mail','ae','','email')}${F('Senha (mínimo 6 caracteres)','aw','','password')}<p id="am" style="color:var(--bad)"></p><button class="b" onclick="authGo('${mode}')">${t}</button><p style="margin-top:14px;font-size:13px">${links}</p><p style="font-size:11px;color:var(--mut);margin:10px 0 0">Conectado a: ${esc(window.SB_URL||'')}</p></div></div>`}
+$('#c').innerHTML=`<div style="max-width:440px;margin:24px auto">${heroHtml()}<div class="sg"><h2>${t}</h2>${extra}${F('E-mail','ae','','email')}${F('Senha (mínimo 6 caracteres)','aw','','password')}<p id="am" style="color:var(--bad)"></p><button class="b" onclick="authGo('${mode}')">${t}</button><p style="margin-top:14px;font-size:13px">${links}</p><p style="font-size:11px;color:var(--mut);margin:10px 0 0">Conectado a: ${esc(window.SB_URL||'')}</p></div></div>`}
 async function authGo(mode){const m=$('#am'),e=$('#ae').value.trim(),w=$('#aw').value;m.textContent='';
 if(!e||w.length<6){m.textContent='Informe e-mail e senha (mínimo 6 caracteres).';return}
 try{
@@ -37,13 +37,13 @@ const r=await sb.auth.signUp({email:e,password:w});if(r.error)throw r.error;
 if(r.data.session)return boot();
 $('#c').innerHTML=`<div class="sg" style="max-width:440px;margin:24px auto"><h2>Confirme seu e-mail</h2><p>Enviamos um link para ${esc(e)}. Depois de confirmar, volte aqui e entre com seu e-mail e senha.</p><button class="s" onclick="authView('in')">Ir para o login</button></div>`;
 }catch(x){m.textContent=x.message==='Invalid login credentials'?'E-mail ou senha incorretos.':x.message+(/path/i.test(x.message)?' (endereço em uso: '+window.SB_URL+')':'')}}
-async function logout(){await sb.auth.signOut();ROLE=null;TEN=null;ME=null;PM=false;CL=null;db={clients:[],loans:[],requests:[],cfg:{days:3}};authView('in')}
+async function logout(){await sb.auth.signOut();ROLE=null;TEN=null;ME=null;PM=false;CL=null;db={clients:[],loans:[],requests:[],cfg:{days:3}};await loadBrand();authView('in')}
 
 /* ---------- inicio ---------- */
 async function boot(){$('#c').innerHTML='<div class="em">Carregando...</div>';
-const s=await sb.auth.getSession();if(!s.data.session)return authView();
+const s=await sb.auth.getSession();if(!s.data.session){await loadBrand();return authView()}
 try{await start(s.data.session.user)}catch(e){fatal(e.message||String(e))}}
-async function start(user){const sel='role,tenant_id,full_name';
+async function start(user){const sel='role,tenant_id,full_name,avatar_path';
 let{data:p,error:pe}=await sb.from('profiles').select(sel).eq('id',user.id).maybeSingle();
 if(pe)return fatal('Erro ao ler seu perfil: '+pe.message+' (código '+(pe.code||'?')+'). Rode o arquivo 003_permissoes_e_admin.sql no Supabase.');
 if(!p){const pend=JSON.parse(localStorage.getItem('cpend')||'null');
@@ -52,8 +52,8 @@ const r=pend.t=='emp'?await sb.rpc('register_tenant',{p_name:pend.name,p_slug:pe
 if(r.error)return fatal(r.error.message);
 localStorage.removeItem('cpend');
 p=(await sb.from('profiles').select(sel).eq('id',user.id).single()).data}
-ME=p;ROLE=p.role=='super_admin'?'super':p.role=='tenant_owner'?'owner':'client';
-$('#lo').style.display='';document.body.className=ROLE=='owner'?'':'auth';setSub(ROLE=='super'?'Administrador geral':'');
+ME=p;ME.avatar=p.avatar_path;ROLE=p.role=='super_admin'?'super':p.role=='tenant_owner'?'owner':'client';
+$('#lo').style.display='';document.body.className=ROLE=='owner'?'':'auth';setSub(ROLE=='super'?'Administrador geral':'');applyBrand();
 if(ROLE=='super')return render();
 await loadAll()}
 
@@ -76,14 +76,14 @@ if(s){const[a,b]=await Promise.all([sgn(s.signature_path),sgn(s.selfie_path)]);s
 return{id:x.id,cid:x.client_id,principal:+x.principal,rate:+x.rate,type:TY[x.interest_type],per:PR[x.period],date:x.start_date,multa:+x.late_fee_pct,mora:+x.late_interest_pct,total:ps.reduce((a,p)=>a+p.amt,0),released:x.status!='awaiting_release',relAt:x.released_at,parcels:ps,sig}}));
 db.requests=r.data.map(x=>({id:x.id,cid:x.client_id,valor:+x.amount,n:x.installments_wanted,obs:x.purpose||'',date:x.created_at.slice(0,10),status:RQ[x.status]}));
 if(ROLE=='client'){PM=true;CL=db.clients[0]?db.clients[0].id:null}
-setSub(TEN.name);render()}
+setSub(TEN.name);applyBrand();render()}
 
 /* ---------- licenca e configuracoes (licenciado) ---------- */
 const licBanner=()=>{if(ROLE!='owner'||!TEN)return'';const d=Math.ceil((new Date(TEN.license_expires_at)-Date.now())/864e5);return d<=7?`<div class="al wn" role="button" tabindex="0" onclick="go('g')">⏳ Sua licença${TEN.status=='trial'?' de teste':''} vence em ${Math.max(d,0)} dia(s). Fale com o administrador para renovar.</div>`:''};
 function vCfg(){const link=location.origin+location.pathname+'?empresa='+TEN.slug,d=Math.ceil((new Date(TEN.license_expires_at)-Date.now())/864e5);
 return`<div class="bar"><h2>Configurações</h2></div><div class="sg"><h3>Sua licença</h3><p>Plano <b>${esc(TEN.plan)}</b> · ${TEN.status=='trial'?'Teste':TEN.status=='active'?'Ativa':'Suspensa'} · ${d>0?`vence em <b>${d} dia(s)</b>`:'<b style="color:var(--bad)">vencida</b>'} · limite de ${TEN.max_clients} clientes</p></div>
 <div class="sg"><h3>Link para seus clientes criarem conta</h3><p style="word-break:break-all"><b>${esc(link)}</b></p><p style="color:var(--mut);font-size:13px">Envie este link. O cliente cria a conta, envia documentos, assina o contrato e solicita empréstimos.</p></div>
-<div class="sg"><h3>Dados do credor (aparecem no contrato)</h3><button class="s" onclick="credForm('')">Editar dados do credor</button></div>`}
+${brandBox()}<div class="sg"><h3>Dados do credor (aparecem no contrato)</h3><button class="s" onclick="credForm('')">Editar dados do credor</button></div>`}
 async function saveCred(id){if(!$('#kn').value.trim())return alert2('Informe o nome do credor.');
 const r=await sb.rpc('update_creditor',{p_name:$('#kn').value,p_doc:$('#kd').value,p_rg:$('#kr').value,p_address:$('#ka').value,p_forum:$('#kf').value});
 if(r.error)return alert2(r.error.message);await loadAll();if(id)contract(id);else X()}
@@ -112,7 +112,6 @@ async function rmLoan(id){const r=await sb.from('loans').delete().eq('id',id);if
 async function pay(id,n){const l=db.loans.find(x=>x.id==id),p=l.parcels.find(x=>x.n==n),x=num('pa'),e=late(l,p);if(x<=0)return alert2('Informe o valor recebido.');
 let paid=p.paid,extra=p.extra||0;if(x>=rem(p)+e-.005){extra+=e;paid=p.amt}else paid+=x;
 const r=await sb.from('installments').update({paid_amount:paid,fees_paid:extra}).eq('id',p.id);if(r.error)return alert2(r.error.message);X();await loadAll()}
-async function release(id){const r=await sb.from('loans').update({status:'active',released_at:new Date().toISOString()}).eq('id',id);if(r.error)return alert2(r.error.message);await loadAll();viewLoan(id)}
 async function doSign(id){const l=db.loans.find(x=>x.id==id);
 if(!S.photo)return alert2('Tire a foto do rosto do devedor.');if(!S.loc)return alert2('Capture a localização.');if(!S.ink)return alert2('Faça a assinatura no quadro.');if(!$('#ag').checked)return alert2('Marque que leu e concorda com o contrato.');
 const sig=$('#cv').toDataURL('image/png'),ts=new Date().toISOString();let h='indisponível';
@@ -131,15 +130,34 @@ async function rjReq(id){await sb.from('loan_requests').update({status:'rejected
 
 /* ---------- painel do administrador geral ---------- */
 async function superView(){$('#nv').innerHTML='';$('#bell').style.display='none';$('#c').innerHTML='<div class="em">Carregando...</div>';
-const r=await sb.rpc('admin_tenants');if(r.error)return fatal(r.error.message);TLIST=r.data;
-const now=Date.now(),ex=t=>new Date(t.license_expires_at)<now,n=f=>TLIST.filter(f).length,k=(a,b)=>`<div class="k"><span>${a}</span><b>${b}</b></div>`;
-$('#c').innerHTML=`<div class="bar"><h2>Licenças · administrador geral</h2></div><div class="g">${k('Empresas',TLIST.length)}${k('Ativas',n(t=>t.status=='active'&&!ex(t)))}${k('Em teste',n(t=>t.status=='trial'&&!ex(t)))}${k('Vencidas ou suspensas',n(t=>t.status=='suspended'||ex(t)))}</div><div class="w">${TLIST.length?`<table><tr><th>Empresa</th><th>Responsável</th><th>Situação</th><th>Vence em</th><th>Clientes</th><th>Plano</th><th></th></tr>${TLIST.map(t=>{const e=ex(t),sp=t.status=='suspended',cl2=sp||e?'at':t.status=='trial'?'wn':'ok',tx=sp?'Suspensa':e?'Vencida':t.status=='trial'?'Teste':'Ativa';
-return`<tr><td><b>${esc(t.name)}</b><br><small style="color:var(--mut)">?empresa=${esc(t.slug)}</small></td><td>${esc(t.owner_email||'—')}</td><td><span class="t ${cl2}">${tx}</span></td><td>${D(t.license_expires_at.slice(0,10))}</td><td>${t.client_count}/${t.max_clients}</td><td>${esc(t.plan)}</td><td class="ac"><button class="s" onclick="lic('${t.id}',30)">+30 dias</button><button class="s" onclick="lic('${t.id}',365)">+1 ano</button><button class="s" onclick="edTen('${t.id}')">Editar</button>${sp?'':`<button class="s d" onclick="susp('${t.id}')">Suspender</button>`}</td></tr>`}).join('')}</table>`:'<div class="em">Nenhuma empresa ainda. Quando alguém criar uma conta de empresa, ela aparece aqui.</div>'}</div>`}
+const[r,pl]=await Promise.all([sb.rpc('admin_tenants'),sb.from('plans').select('*').order('price_month')]);
+const hint=' (rode o arquivo 004_planos_e_marca.sql no Supabase)';
+if(r.error)return fatal(r.error.message+hint);if(pl.error)return fatal(pl.error.message+hint);
+TLIST=r.data;PLANS=pl.data;
+const now=Date.now(),ex=t=>new Date(t.license_expires_at)<now,live=t=>t.status=='active'&&!ex(t),n=f=>TLIST.filter(f).length,
+mrr=TLIST.filter(live).reduce((a,t)=>a+ +t.price_month,0),cli=TLIST.reduce((a,t)=>a+ +t.client_count,0),
+k=(a,b,c,x)=>`<div class="k ${x||''}"><span>${a}</span><b style="color:${c||''}">${b}</b></div>`;
+const rows=TLIST.length?`<table><tr><th>Empresa</th><th>Responsável</th><th>Situação</th><th>Vence em</th><th>Clientes</th><th>Plano</th><th>Preço/mês</th><th></th></tr>${TLIST.map(t=>{const e=ex(t),sp=t.status=='suspended',c2=sp||e?'at':t.status=='trial'?'wn':'ok',tx=sp?'Suspensa':e?'Vencida':t.status=='trial'?'Teste':'Ativa';
+return`<tr><td><div style="display:flex;gap:10px;align-items:center">${AVT(t.logo_path,t.app_name||t.name)}<div><b>${esc(t.name)}</b>${t.app_name?`<br><small style="color:var(--mut)">App: ${esc(t.app_name)}</small>`:''}<br><small style="color:var(--mut)">?empresa=${esc(t.slug)}</small></div></div></td><td>${esc(t.owner_email||'—')}${t.contact_phone?`<br><small style="color:var(--mut)">${esc(t.contact_phone)}</small>`:''}</td><td><span class="t ${c2}">${tx}</span></td><td>${D(t.license_expires_at.slice(0,10))}</td><td>${t.client_count}/${t.max_clients}</td><td>${esc(t.plan)}</td><td><b>${R(+t.price_month)}</b></td><td class="ac"><button class="s" onclick="lic('${t.id}',30)">+30 dias</button><button class="s" onclick="lic('${t.id}',365)">+1 ano</button><button class="s" onclick="edTen('${t.id}')">Editar</button>${sp?'':`<button class="s d" onclick="susp('${t.id}')">Suspender</button>`}</td></tr>`}).join('')}</table>`:'<div class="em">Nenhuma empresa ainda. Quando alguém criar uma conta de empresa, ela aparece aqui.</div>';
+const plans=PLANS.length?`<table><tr><th>Plano</th><th>Preço/mês</th><th>Limite de clientes</th><th>Descrição</th><th>Empresas</th><th></th></tr>${PLANS.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${R(+p.price_month)}</td><td>${p.max_clients}</td><td>${esc(p.description||'')}</td><td>${n(t=>t.plan==p.name)}</td><td><button class="s" onclick="edPlan('${p.id}')">Editar</button></td></tr>`).join('')}</table>`:'<div class="em">Nenhum plano ainda.</div>';
+$('#c').innerHTML=`<div class="bar"><h2>Painel do administrador geral</h2><button class="s" onclick="meuPerfil()">Meu perfil e foto</button></div>
+<div class="g">${k('Receita mensal (ativas)',R(mrr),'','h')}${k('Previsão anual',R(mrr*12),'var(--gold)')}${k('Empresas',TLIST.length)}${k('Ativas',n(live),'var(--ok)')}${k('Em teste',n(t=>t.status=='trial'&&!ex(t)))}${k('Vencidas ou suspensas',n(t=>t.status=='suspended'||ex(t)),'var(--bad)')}${k('Clientes finais',cli)}</div>
+<div class="bar"><h2>Licenças</h2></div><div class="w">${rows}</div>
+<div class="bar" style="margin-top:22px"><h2>Planos</h2><button class="b" onclick="edPlan()">Novo plano</button></div><div class="w">${plans}</div>`}
 async function lic(id,d){const t=TLIST.find(x=>x.id==id),b=new Date(Math.max(Date.now(),new Date(t.license_expires_at)));b.setDate(b.getDate()+d);
 const r=await sb.from('tenants').update({status:'active',license_expires_at:b.toISOString()}).eq('id',id);if(r.error)return fatal(r.error.message);superView()}
 async function susp(id){const r=await sb.from('tenants').update({status:'suspended'}).eq('id',id);if(r.error)return fatal(r.error.message);superView()}
-function edTen(id){const t=TLIST.find(x=>x.id==id);M(`<h2>${esc(t.name)}</h2>${F('Plano','tp',t.plan)}${F('Limite de clientes','tm',t.max_clients,'number')}${F('Vence em','td',t.license_expires_at.slice(0,10),'date')}<div class="ac" style="margin-top:14px"><button class="b" onclick="saveTen('${id}')">Salvar</button><button class="s" onclick="X()">Cancelar</button></div>`)}
-async function saveTen(id){const r=await sb.from('tenants').update({plan:$('#tp').value,max_clients:Math.max(1,Math.round(num('tm'))),license_expires_at:$('#td').value+'T12:00:00-03:00'}).eq('id',id);if(r.error)return alert2(r.error.message);X();superView()}
+function edTen(id){const t=TLIST.find(x=>x.id==id);
+M(`<h2>${esc(t.name)}</h2>${SEL('Plano','tp',[...PLANS.map(p=>[p.name,p.name+' · '+R(+p.price_month)]),['Personalizado','Personalizado']],PLANS.some(p=>p.name==t.plan)?t.plan:'Personalizado','onchange="planPick(this.value)"')}<div class="r">${F('Preço que esta empresa paga por mês (R$)','tv',t.price_month,'number','step="0.01"')}${F('Limite de clientes','tm',t.max_clients,'number')}</div><div class="r">${F('Vence em','td',t.license_expires_at.slice(0,10),'date')}${F('WhatsApp do responsável','tt',t.contact_phone||'','tel')}</div>${F('Observações (combinado, forma de pagamento...)','tn',t.notes||'')}<div class="ac" style="margin-top:14px"><button class="b" onclick="saveTen('${id}')">Salvar</button><button class="s" onclick="X()">Cancelar</button></div>`)}
+function planPick(nm){const p=PLANS.find(x=>x.name==nm);if(p){$('#tv').value=p.price_month;$('#tm').value=p.max_clients}}
+async function saveTen(id){const r=await sb.from('tenants').update({plan:$('#tp').value,price_month:num('tv'),max_clients:Math.max(1,Math.round(num('tm'))),license_expires_at:$('#td').value+'T12:00:00-03:00',contact_phone:$('#tt').value,notes:$('#tn').value}).eq('id',id);if(r.error)return alert2(r.error.message);X();superView()}
+function edPlan(id){const p=PLANS.find(x=>x.id==id)||{};M(`<h2>${id?'Editar':'Novo'} plano</h2>${F('Nome do plano','pn',p.name||'')}<div class="r">${F('Preço por mês (R$)','pp',p.price_month||'','number','step="0.01"')}${F('Limite de clientes','pq',p.max_clients||50,'number')}</div>${F('Descrição','pd',p.description||'')}<div class="ac" style="margin-top:14px"><button class="b" onclick="savePlan('${id||''}')">Salvar</button><button class="s" onclick="X()">Cancelar</button>${id?`<button class="s d" onclick="delPlan('${id}')">Excluir</button>`:''}</div>`)}
+async function savePlan(id){const o={name:$('#pn').value.trim(),price_month:num('pp'),max_clients:Math.max(1,Math.round(num('pq'))),description:$('#pd').value};if(!o.name)return alert2('Informe o nome do plano.');
+const r=id?await sb.from('plans').update(o).eq('id',id):await sb.from('plans').insert(o);if(r.error)return alert2(r.error.code=='23505'?'Já existe um plano com este nome.':r.error.message);X();superView()}
+async function delPlan(id){const r=await sb.from('plans').delete().eq('id',id);if(r.error)return alert2(r.error.message);X();superView()}
+function meuPerfil(){M(`<h2>Meu perfil</h2><div style="display:flex;gap:14px;align-items:center;margin:8px 0">${AVT(ME.avatar,ME.full_name)}<div style="flex:1">${F('Seu nome','mn',ME.full_name||'')}</div></div><label for="mf">Foto de perfil</label><input id="mf" type="file" accept="image/*"><div class="ac" style="margin-top:14px"><button class="b" onclick="saveProfile()">Salvar</button><button class="s" onclick="X()">Cancelar</button></div>`)}
+async function saveProfile(){try{const f=$('#mf').files[0],o={full_name:$('#mn').value.trim()||'Administrador'};if(f)o.avatar_path=await upb(`admin/avatar-${Date.now()}.jpg`,await shrink(f,400,.85));
+const u=await sb.auth.getUser(),r=await sb.from('profiles').update(o).eq('id',u.data.user.id);if(r.error)throw r.error;ME.full_name=o.full_name;if(o.avatar_path)ME.avatar=o.avatar_path;applyBrand();X();superView()}catch(e){alert2(e.message)}}
 
 /* ---------- painel interativo (estilo BI) ---------- */
 let DF={p:6,st:null,cl:null,mo:null},CH=[];
@@ -163,7 +181,7 @@ const lk=ROLE=='owner'?`<div class="cd" style="margin-bottom:14px;display:flex;g
 return banner()+rqBanner()+licBanner()+lk+
 `<div class="fb"><select aria-label="Período" onchange="dset('p',this.value)">${[3,6,12].map(n=>o(n,'Últimos '+n+' meses',DF.p==n)).join('')}</select><select aria-label="Cliente" onchange="dset('cl',this.value)">${o('','Todos os clientes',!DF.cl)}${db.clients.map(c=>o(c.id,esc(c.name),DF.cl==c.id)).join('')}</select><select aria-label="Situação" onchange="dset('st',this.value)">${o('','Todas as situações',!DF.st)}${['Em dia','Atrasado','Quitado','Aguardando liberação'].map(s=>o(s,s,DF.st==s)).join('')}</select>${chips.map(c=>`<span class="chip">${c}</span>`).join('')}${chips.length?'<button class="s" onclick="dclr()">Limpar filtros</button>':''}</div>
 <div class="g">${k('Capital na rua',R(cap),'','h')}${k('A receber',R(a),'','r2')}${k('Já recebido',R(rec),'var(--ok)','r3')}${k('Em atraso',R(over),'var(--bad)','r4')}${k('Inadimplência',(a?Math.round(over/a*100):0)+'%',over?'var(--bad)':'','r4')}${k('Lucro previsto',R(prof),'var(--gold)','r5')}</div>
-<div class="dg"><div class="cd wd"><h3>Fluxo mensal de parcelas · toque numa barra para filtrar o mês</h3><div class="cc"><canvas id="ch1"></canvas></div></div><div class="cd"><h3>Empréstimos por situação · toque para filtrar</h3><div class="cc"><canvas id="ch2"></canvas></div></div><div class="cd"><h3>Maiores saldos devedores · toque para filtrar</h3><div class="cc"><canvas id="ch3"></canvas></div></div></div>
+${calBox()}<div class="dg"><div class="cd wd"><h3>Fluxo mensal de parcelas · toque numa barra para filtrar o mês</h3><div class="cc"><canvas id="ch1"></canvas></div></div><div class="cd"><h3>Empréstimos por situação · toque para filtrar</h3><div class="cc"><canvas id="ch2"></canvas></div></div><div class="cd"><h3>Maiores saldos devedores · toque para filtrar</h3><div class="cc"><canvas id="ch3"></canvas></div></div></div>
 <div class="bar"><h2>${DF.mo?'Parcelas do mês':'Vencidas e próximos 30 dias'}</h2></div><div class="w">${rows.length?`<table>${rows.slice(0,15).map(i=>arow(i,i.p.due<t?'late':i.p.due==t?'today':'soon')).join('')}</table>`:'<div class="em">Nenhuma parcela neste filtro.</div>'}</div>`}
 function drawCh(){CH.forEach(c=>c.destroy());CH=[];if(typeof Chart==='undefined'||!$('#ch1'))return;
 const cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue(n).trim(),tx=v('--mut'),gr=v('--line'),G=v('--ok'),Rd=v('--bad'),Y=v('--ac'),B='#3b82f6',t=today();
@@ -199,6 +217,54 @@ ev=['Assinado em: '+new Date(s.ts).toLocaleString('pt-BR'),'Localização: '+g,'
 y=75;ev.forEach(t=>{for(const x of d.splitTextToSize(t,W)){d.text(x,40,y);y+=13}y+=4});
 d.addImage(await durl(s.img),'PNG',40,y+10,220,63);d.addImage(await durl(s.photo),'JPEG',290,y+10,90,90);
 d.save('contrato-credix-'+id.slice(0,8)+'.pdf')}catch(e){alert2(e.message)}}
+
+/* ---------- marca, Pix, cobranca, calendario e liberacao ---------- */
+let BR=null,PLANS=[],CAL={m:today().slice(0,7),d:null,n:3};
+const pub=p=>p?sb.storage.from('branding').getPublicUrl(p).data.publicUrl:null;
+const upb=async(p,b)=>{const r=await sb.storage.from('branding').upload(p,b,{upsert:true,contentType:'image/jpeg'});if(r.error)throw r.error;return p};
+const AVT=(l,n)=>`<span class="mk sm">${l?`<img src="${esc(pub(l))}" alt="">`:esc((n||'?').charAt(0).toUpperCase())}</span>`;
+function applyBrand(){const h=document.querySelector('header.top h1'),m=document.querySelector('header.top .mk');if(!h||!m)return;let name='Credix',lg=null;
+if(ROLE=='super'&&ME)lg=ME.avatar;else if(ROLE&&TEN){name=TEN.app_name||TEN.name;lg=TEN.logo_path}else if(BR){name=BR.app_name||BR.name;lg=BR.logo_path}
+h.textContent=name;document.title=name+' · Gestão de empréstimos';m.style.overflow='hidden';m.innerHTML=lg?`<img src="${esc(pub(lg))}" alt="" style="width:100%;height:100%;object-fit:cover">`:esc(name.charAt(0).toUpperCase())}
+async function loadBrand(){BR=null;if(!SLUG)return;try{const r=await sb.rpc('public_brand',{p_slug:SLUG});if(r.data&&r.data[0])BR=r.data[0]}catch(e){}}
+const heroHtml=()=>{const n=BR?(BR.app_name||BR.name):'Credix',l=BR?BR.logo_path:null;return`<div class="hero"><span class="mk" style="overflow:hidden">${l?`<img src="${esc(pub(l))}" alt="" style="width:100%;height:100%;object-fit:cover">`:esc(n.charAt(0).toUpperCase())}</span><h1>${esc(n)}</h1><p>${BR?'Acesse sua conta para solicitar e acompanhar seus empréstimos.':'Gestão de empréstimos completa: contratos, assinatura digital e cobrança em um só lugar.'}</p></div>`};
+const brandBox=()=>`<div class="sg"><h3>Identidade do seu app</h3><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">${AVT(TEN.logo_path,TEN.app_name||TEN.name)}<div style="flex:1;min-width:220px">${F('Nome do seu app','bn',TEN.app_name||TEN.name)}</div></div><label for="bf">Logo ou foto (aparece no topo e na tela de login dos seus clientes)</label><input id="bf" type="file" accept="image/*"><p id="bm" style="color:var(--bad)"></p><button class="b" onclick="saveBrand()">Salvar identidade</button></div>
+<div class="sg"><h3>Chave Pix para cobrança</h3><div class="r">${F('Chave Pix (CPF, e-mail, celular ou aleatória)','kx',TEN.pix_key||'')}${F('Nome do favorecido','kn2',TEN.pix_name||'')}</div><p style="color:var(--mut);font-size:13px">Vai junto na mensagem de cobrança enviada pelo WhatsApp.</p><p id="pxm" style="color:var(--bad)"></p><button class="b" onclick="savePix()">Salvar chave Pix</button></div>`;
+async function saveBrand(){try{const f=$('#bf').files[0];let lp=null;if(f)lp=await upb(`${ME.tenant_id}/logo-${Date.now()}.jpg`,await shrink(f,400,.85));
+const r=await sb.rpc('update_branding',{p_app_name:$('#bn').value,p_logo_path:lp});if(r.error)throw r.error;await loadAll()}catch(e){$('#bm').textContent=e.message}}
+async function savePix(){const r=await sb.rpc('update_pix',{p_key:$('#kx').value.trim(),p_name:$('#kn2').value.trim()});if(r.error){$('#pxm').textContent=r.error.message+' (rode o arquivo 004 no Supabase)';return}await loadAll()}
+
+/* mensagem de cobranca (WhatsApp) com valor e Pix do lojista */
+function cobMsg(c,l,p,k,v){const emp=TEN?(TEN.app_name||TEN.name):'',d=Math.round((new Date(p.due)-new Date(today()))/864e5);
+const q=k=='late'?`está *vencida desde ${D(p.due)}* (${-d} dia(s) de atraso)`:k=='today'?'*vence hoje*':`vence em *${D(p.due)}*`;
+const px=TEN&&TEN.pix_key?`\n\n📲 Pague por Pix:\n${TEN.pix_key}${TEN.pix_name?`\nFavorecido: ${TEN.pix_name}`:''}\n\nDepois de pagar, envie o comprovante por aqui.`:'';
+return`Olá ${c.name}, tudo bem? Aqui é da ${emp}.\n\nPassando para lembrar que a parcela ${p.n}/${l.parcels.length} do seu empréstimo ${q}.\n\n💰 Valor: *${R(v)}*${k=='late'?' (com multa e juros de atraso)':''}${px}\n\nObrigado!`}
+
+/* liberacao com data: as parcelas passam a contar a partir dela */
+function release(id){const l=db.loans.find(x=>x.id==id),regra=l.per=='m'?'no mesmo dia de cada mês':l.per=='w'?'no mesmo dia da semana, toda semana':l.per=='q'?'no mesmo dia da semana, de 2 em 2 semanas':'todos os dias';
+M(`<h2>Liberar empréstimo</h2><p>${esc(cl(l.cid).name)} · ${R(l.principal)} em ${l.parcels.length} parcelas</p>${F('Data de liberação do dinheiro','rd',today(),'date',`oninput="relPrev('${id}')"`)}<div class="pv" id="rp"></div><p style="color:var(--mut);font-size:13px">As parcelas vencem a partir desta data, ${regra}.</p><div class="ac"><button class="b" onclick="doRelease('${id}')">Confirmar liberação</button><button class="s" onclick="viewLoan('${id}')">Voltar</button></div>`);relPrev(id)}
+function relPrev(id){const l=db.loans.find(x=>x.id==id),d=$('#rd').value||today();$('#rp').innerHTML='Vencimentos: <b>'+l.parcels.map(p=>D(addP(d,p.n,l.per))).slice(0,6).join(' · ')+(l.parcels.length>6?' ...':'')+'</b>'}
+async function doRelease(id){const l=db.loans.find(x=>x.id==id),d=$('#rd').value||today();
+const rows=l.parcels.map(p=>({id:p.id,loan_id:l.id,tenant_id:ME.tenant_id,n:p.n,due_date:addP(d,p.n,l.per),amount:p.amt}));
+const a=await sb.from('installments').upsert(rows,{onConflict:'id'});if(a.error)return alert2(a.error.message);
+const b=await sb.from('loans').update({status:'active',released_at:new Date().toISOString(),start_date:d}).eq('id',id);if(b.error)return alert2(b.error.message);
+await loadAll();viewLoan(id)}
+
+/* calendario de vencimentos */
+function calMon(n){const[y,m]=CAL.m.split('-').map(Number),d=new Date(y,m-1+n,1);CAL.m=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');CAL.d=null;render()}
+function calDay(k){CAL.d=CAL.d==k?null:k;if(k)CAL.m=k.slice(0,7);render()}
+function calBox(){const t=today(),[Y,Mo]=CAL.m.split('-').map(Number),off=new Date(Y,Mo-1,1).getDay(),dim=new Date(Y,Mo,0).getDate(),by={};
+db.loans.filter(l=>l.released!==false).forEach(l=>l.parcels.forEach(p=>{if(rem(p)>.005)(by[p.due]=by[p.due]||[]).push({l,p})}));
+let cells='';for(let i=0;i<off;i++)cells+='<div class="cl0"></div>';
+for(let d=1;d<=dim;d++){const k=CAL.m+'-'+String(d).padStart(2,'0'),a=by[k]||[],tot=a.reduce((s,x)=>s+rem(x.p),0);
+cells+=`<button class="cl ${k==t?'hj':''} ${k==CAL.d?'sel':''} ${a.length&&k<t?'at':''}" onclick="calDay('${k}')" aria-label="Dia ${d}: ${a.length} parcela(s)"><b>${d}</b>${a.length?`<span>${a.length}</span><small>${R(tot)}</small>`:''}</button>`}
+const lim=addP(t,CAL.n,'d'),ks=Object.keys(by).sort();
+const list=CAL.d?(by[CAL.d]||[]).map(x=>[x,CAL.d<t?'late':CAL.d==t?'today':'soon']):ks.filter(k=>k<t||k<=lim).flatMap(k=>by[k].map(x=>[x,k<t?'late':k==t?'today':'soon']));
+const title=CAL.d?'Vencimentos de '+D(CAL.d):'Atrasadas e próximos '+CAL.n+' dias';
+return`<div class="cd" style="margin-bottom:14px"><div class="calh"><h3 style="margin:0">Calendário de vencimentos</h3><div class="ac" style="align-items:center"><button class="s" onclick="calMon(-1)" aria-label="Mês anterior">‹</button><b style="min-width:96px;text-align:center">${MN[Mo-1]}/${Y}</b><button class="s" onclick="calMon(1)" aria-label="Próximo mês">›</button><button class="s" onclick="calDay('${t}')">Hoje</button><select aria-label="Janela de dias" onchange="CAL.n=+this.value;CAL.d=null;render()" style="width:auto">${[3,7,15,30].map(n=>`<option value="${n}" ${CAL.n==n?'selected':''}>Próximos ${n} dias</option>`).join('')}</select></div></div>
+<div class="calg">${['D','S','T','Q','Q','S','S'].map(x=>`<div class="cw">${x}</div>`).join('')}${cells}</div>
+<div class="bar" style="margin:14px 0 8px"><h3 style="margin:0">${title}</h3>${CAL.d?'<button class="s" onclick="calDay(null)">Ver próximos dias</button>':''}</div>
+<div class="w" style="box-shadow:none">${list.length?`<table>${list.slice(0,40).map(([i,k])=>arow(i,k)).join('')}</table>`:'<div class="em">Nenhuma parcela neste período.</div>'}</div></div>`}
 
 /* ---------- partida ---------- */
 if(typeof supabase==='undefined'){document.body.className='auth';$('#bell').style.display='none';$('#nv').innerHTML='';$('#c').innerHTML='<div class="sg" style="max-width:520px;margin:24px auto"><h2>Não foi possível carregar</h2><p>A biblioteca do Supabase não carregou. Confira a internet, desative bloqueadores de anúncios e atualize a página com Ctrl + F5.</p></div>'}
