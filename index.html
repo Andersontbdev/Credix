@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Credix — Plataforma de Gestão Financeira</title>
 <meta name="description" content="Credix — plataforma profissional de gestão de crédito, clientes, contratos, parcelas e recebimentos.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#090b10">
 <link rel="icon" href="icon-192.webp">
@@ -428,6 +428,262 @@ canvas{max-width:100%}
 }
 @media(prefers-reduced-motion:no-preference){
   .k,.qa button,.w,button,a{transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease,filter .18s ease}
+}
+
+
+/* =========================================================
+   CREDIX SIGNATURE — CONTRASTE + RESPONSIVIDADE ADAPTATIVA
+   Última camada intencional: sobrescreve apenas apresentação.
+========================================================= */
+:root{
+  --bg:#080b10;
+  --surface:#111720;
+  --card:#171e28;
+  --card-hi:#202936;
+  --ink:#f7f8fa;
+  --mut:#bdc6d2;
+  --line:#394657;
+  --line-soft:#2d3948;
+  --ac:#e6c875;
+  --ac-bright:#f7dfa0;
+  --gold:#e6c875;
+  --bad:#ff9299;
+  --ok:#78dfbd;
+  --blue:#83c7fa;
+  --text-strong:#f7f8fa;
+  --text-muted:#c0c9d5;
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --safe-top:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box}
+html{
+  width:100%;min-width:320px;min-height:100%;
+  overflow-x:clip;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+  scroll-padding-top:calc(88px + var(--safe-top));
+}
+body{
+  width:100%;min-width:320px;min-height:100dvh;
+  overflow-x:clip;
+  color:var(--ink);
+  font-size:clamp(14px, .25vw + 13px, 16px);
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+body *{min-width:0}
+p,small,.muted,.hint,.sub,.desc,.help,.empty,.em{color:#c0c9d5}
+h1,h2,h3,h4,strong,b,th{color:#f7f8fa}
+label{color:#d4dbe4;font-size:clamp(12px,.2vw + 11px,13px)}
+a{color:#f0d58c;text-underline-offset:3px}
+button,input,select,textarea{font-size:16px}
+button{touch-action:manipulation}
+:focus-visible{
+  outline:3px solid #f0d58c!important;
+  outline-offset:3px!important;
+}
+::selection{background:#e6c87555;color:#fff}
+header.top{
+  min-height:calc(76px + var(--safe-top));
+  padding-top:calc(14px + var(--safe-top));
+  padding-left:clamp(14px,2.2vw,32px);
+  padding-right:clamp(14px,2.2vw,32px);
+}
+header.top h1{font-size:clamp(17px,1.2vw + 13px,22px)}
+header.top small{color:#c0c9d5;font-size:clamp(11px,.2vw + 10px,12px)}
+header.top button.s,header.top .bellb{
+  color:#f1f4f7;border-color:#465365;background:#202936;
+}
+body:not(.auth){
+  grid-template-columns:clamp(216px,17vw,270px) minmax(0,1fr);
+}
+body:not(.auth) nav{
+  width:100%;min-width:0;
+  padding-left:clamp(10px,1.2vw,18px);
+  padding-right:clamp(10px,1.2vw,18px);
+}
+body:not(.auth) nav button{
+  min-width:0;width:100%;font-size:clamp(12px,.2vw + 11px,14px);
+  color:#c5ced9;
+}
+body:not(.auth) main{
+  min-width:0;width:100%;
+  padding-left:clamp(14px,2.8vw,48px);
+  padding-right:clamp(14px,2.8vw,48px);
+}
+body.auth main{width:min(100%,1120px)}
+main,section,.tela,.page,.panel,.cd,.k,.hero2,.w{min-width:0;max-width:100%}
+.g{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));
+  gap:clamp(10px,1.15vw,17px);
+}
+.k{
+  min-width:0;min-height:clamp(104px,9vw,132px);
+  padding:clamp(14px,1.35vw,21px);
+}
+.k span{
+  color:#c4cdd8;font-size:clamp(10px,.2vw + 9px,12px);
+  line-height:1.4;overflow-wrap:anywhere;
+}
+.k b{
+  color:#fff;font-size:clamp(20px,1.15vw + 15px,29px);
+  line-height:1.15;overflow-wrap:anywhere;
+}
+.k.h span{color:#f1dca2}
+.k.h b{color:#ffe5a3}
+.hero2{gap:clamp(14px,2vw,26px);padding:clamp(17px,2.2vw,30px)}
+.hero2>div:first-child>span,.hero2 .h2g span{color:#f0d58c}
+.hero2>div:first-child>b{font-size:clamp(27px,2.4vw,42px);overflow-wrap:anywhere}
+.hero2 small{color:#d0d3d8}
+.h2g{grid-template-columns:repeat(auto-fit,minmax(min(100%,115px),1fr))}
+.h2g>div{min-width:0}
+.h2g span{font-size:clamp(10px,.2vw + 9px,12px)!important;color:#e0d3ad!important}
+.h2g b{font-size:clamp(15px,1vw + 11px,21px);overflow-wrap:anywhere}
+.qa{grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr))}
+.qa button{
+  min-width:0;min-height:clamp(76px,7vw,96px);
+  padding:clamp(10px,1vw,15px);
+  color:#f1f4f7;font-size:clamp(12px,.2vw + 11px,14px);
+}
+.qa button i{flex-shrink:0}
+.dg{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.3vw,18px)}
+.cd{min-width:0;padding:clamp(14px,1.4vw,21px)}
+.cd h3{color:#e1e6ed;font-size:clamp(12px,.25vw + 11px,14px)}
+.cc{height:clamp(210px,24vw,330px);min-width:0}
+.cd:not(.wd) .cc{height:clamp(200px,22vw,300px)}
+.w{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.w table{width:100%;min-width:580px}
+th{color:#d4dce6;font-size:11px}
+td{color:#edf0f4;font-size:clamp(12px,.15vw + 11px,14px)}
+.t{font-size:clamp(10px,.15vw + 9px,11px)}
+input,select,textarea{
+  width:100%;max-width:100%;min-width:0;
+  min-height:46px;color:#f7f8fa;background:#141c27;
+  border-color:#465467;font-size:16px;
+}
+input::placeholder,textarea::placeholder{color:#aeb9c7;opacity:1}
+select option{background:#141c27;color:#f7f8fa}
+button.b,a.b{
+  min-height:44px;color:#17130a;
+  background:linear-gradient(135deg,#f7dfa0 0%,#e6c875 52%,#bd913e 100%);
+  border-color:#f5dda0;
+}
+button.s,a.s{min-height:42px;color:#f1f4f7;background:#202936;border-color:#465365}
+.em{color:#c0c9d5}
+.chip{color:#ffe5a3;background:#41361d;border-color:#8c7139}
+.al{color:#f4f6f8}
+.al.wn{color:#ffe5a3;background:#4b3817;border-color:#a17c32}
+.al.bad{color:#ffc0c4;background:#48232a;border-color:#8c414a}
+#login-container{width:min(100% - 28px,460px)}
+#login-container h2{color:#f7f8fa}
+#login-container>input{background:#141c27;color:#f7f8fa;border-color:#465467}
+#login-container>input::placeholder{color:#b9c3cf}
+#m{
+  position:fixed;inset:0;z-index:100;
+  display:flex;align-items:center;justify-content:center;
+  padding:calc(12px + var(--safe-top)) 12px calc(12px + var(--safe-bottom));
+  overflow-y:auto;overscroll-behavior:contain;
+}
+#m>div{
+  width:min(680px,100%);max-height:calc(100dvh - 24px - var(--safe-top) - var(--safe-bottom));
+  overflow-y:auto;overscroll-behavior:contain;
+  margin:auto;padding:clamp(16px,2vw,26px);
+}
+.bar{min-width:0;flex-wrap:wrap}
+.bar>*{max-width:100%}
+.r{min-width:0}
+.r>*{min-width:0;max-width:100%}
+canvas,svg,img,video{max-width:100%}
+img,video{height:auto}
+@media(min-width:1500px){
+  body:not(.auth) main{max-width:1840px}
+  .g{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:1050px){
+  body:not(.auth){grid-template-columns:210px minmax(0,1fr)}
+  .dg{grid-template-columns:1fr}
+}
+@media(max-width:860px){
+  html{scroll-padding-top:76px}
+  body:not(.auth){display:block;min-height:100dvh}
+  header.top{
+    min-height:calc(66px + var(--safe-top));
+    padding-top:calc(9px + var(--safe-top));
+    padding-bottom:9px;
+  }
+  body:not(.auth) nav{
+    left:0;right:0;bottom:0;top:auto;width:100%;
+    min-height:calc(66px + var(--safe-bottom));
+    max-height:calc(88px + var(--safe-bottom));
+    padding:6px max(6px,env(safe-area-inset-left)) calc(6px + var(--safe-bottom)) max(6px,env(safe-area-inset-right));
+    display:flex;flex-direction:row;align-items:stretch;gap:4px;
+    overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+  }
+  body:not(.auth) nav::-webkit-scrollbar{display:none}
+  body:not(.auth) nav button{
+    flex:1 1 0;min-width:0;max-width:150px;min-height:52px;
+    padding:6px 4px;gap:4px;font-size:clamp(9px,2.3vw,11px);
+    white-space:normal;overflow-wrap:anywhere;
+  }
+  body:not(.auth) nav button i{margin:0;padding:1px 5px;font-size:9px}
+  body:not(.auth) main{
+    width:100%;padding:clamp(14px,3vw,24px) clamp(12px,3vw,22px)
+      calc(104px + var(--safe-bottom));
+  }
+  body.auth main{padding:22px 14px calc(32px + var(--safe-bottom))}
+  .g{grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr))}
+  .dg{grid-template-columns:minmax(0,1fr)}
+  .cd.wd{grid-column:auto}
+  .cc,.cd:not(.wd) .cc{height:clamp(205px,48vw,280px)}
+  .hero2{grid-template-columns:minmax(0,1fr)}
+  .h2g{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .qa{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:480px){
+  body{font-size:14px}
+  header.top .lg{gap:9px}
+  header.top .mk{width:37px;height:37px;border-radius:12px}
+  header.top h1{font-size:clamp(15px,4.2vw,18px)}
+  header.top small{font-size:10px}
+  header.top .ac{gap:4px}
+  header.top button.s{padding:7px 8px;min-height:36px;font-size:10px}
+  header.top .bellb{width:36px;height:36px}
+  body:not(.auth) main{padding-left:11px;padding-right:11px}
+  .g{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .k{min-height:96px;padding:12px;border-radius:14px}
+  .k span{font-size:9px;letter-spacing:.045em}
+  .k b{font-size:clamp(16px,5vw,21px)}
+  .hero2{padding:15px;border-radius:16px}
+  .hero2>div:first-child>b{font-size:clamp(26px,8vw,34px)}
+  .h2g{gap:6px}
+  .h2g>div{padding:9px 7px}
+  .h2g span{font-size:9px!important}
+  .h2g b{font-size:clamp(12px,3.5vw,16px)}
+  .qa{gap:8px}
+  .qa button{min-height:72px;padding:9px;font-size:11px}
+  .qa button i{width:32px;height:32px;flex-basis:32px;font-size:16px}
+  .cd{padding:13px}
+  .cc,.cd:not(.wd) .cc{height:210px}
+  .bar{align-items:stretch}
+  .bar>.b,.bar>button{width:auto}
+  #m{padding-left:8px;padding-right:8px}
+  #m>div{padding:15px}
+}
+@media(max-width:360px){
+  .g{grid-template-columns:minmax(0,1fr)}
+  .h2g{grid-template-columns:1fr}
+  .h2g>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .qa{grid-template-columns:1fr 1fr}
+  body:not(.auth) nav button{font-size:9px}
+}
+@media(orientation:landscape) and (max-height:520px) and (max-width:950px){
+  body:not(.auth) nav{max-height:60px;min-height:54px}
+  body:not(.auth) nav button{min-height:42px;flex-direction:row}
+  body:not(.auth) main{padding-bottom:76px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
 }
 
 </style>
