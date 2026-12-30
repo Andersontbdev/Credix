@@ -31,7 +31,7 @@ button.b,a.b{background:var(--ac);color:var(--acx);border:0;border-radius:6px;pa
 button.s,a.s{background:none;color:var(--ac);border:1px solid var(--line);border-radius:6px;padding:5px 9px;font:600 13px inherit;cursor:pointer;text-decoration:none;display:inline-block}
 button.d{color:var(--bad)}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .t{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid currentColor}.t.ok{color:var(--ok)}.t.at{color:var(--bad)}.t.q{color:var(--mut)}
-#m{position:fixed;inset:0;background:#0009;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:16px;z-index:20}
+#m{position:fixed;inset:0;display:none;background:#0009;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:16px;z-index:20}
 #m>div{background:var(--card);border-radius:10px;padding:16px;width:100%;max-width:640px;margin-top:20px}
 label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}input,select,textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
 .r{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pv{background:var(--bg);border-radius:6px;padding:10px;margin-top:10px;font-variant-numeric:tabular-nums}
@@ -1055,83 +1055,60 @@ body:not(.auth) #c .quickActions {
   display: none !important;
 }
 
-/* Atmosfera futurista: camadas translúcidas e movimento lento no fundo. */
-body:not(.auth) { isolation:isolate; }
+/* Atmosfera 3D viva — geometria, partículas e luz em movimento, sem camada opaca. */
+body:not(.auth) { isolation:isolate; background-color:#080e18 !important; }
 #credix-atmosphere {
-  position:fixed; inset:0; z-index:0; overflow:hidden;
-  pointer-events:none; contain:strict;
+  position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; contain:strict;
   background:
-    radial-gradient(ellipse at 50% 110%,rgba(35,65,91,.10),transparent 48%),
-    linear-gradient(135deg,rgba(255,255,255,.012),transparent 42%);
+    radial-gradient(ellipse at 14% 20%,rgba(24,111,170,.18),transparent 34%),
+    radial-gradient(ellipse at 82% 72%,rgba(173,126,43,.14),transparent 38%),
+    radial-gradient(ellipse at 52% 110%,rgba(30,104,113,.15),transparent 44%),
+    linear-gradient(145deg,#080e18 0%,#0b1421 48%,#0a101a 100%);
 }
 #credix-atmosphere::before {
-  content:""; position:absolute; inset:-22%;
-  opacity:.34;
-  background-image:
-    linear-gradient(rgba(192,211,236,.035) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(192,211,236,.035) 1px,transparent 1px);
-  background-size:58px 58px;
-  transform:perspective(650px) rotateX(58deg) scale(1.55) translateY(13%);
-  transform-origin:center bottom;
-  mask-image:linear-gradient(to bottom,transparent 4%,#000 45%,transparent 100%);
+  content:"";position:absolute;inset:-25%;opacity:.52;
+  background-image:linear-gradient(rgba(108,166,211,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(108,166,211,.09) 1px,transparent 1px);
+  background-size:62px 62px;transform:perspective(700px) rotateX(58deg) scale(1.5) translateY(13%);
+  transform-origin:center bottom;mask-image:linear-gradient(to bottom,transparent 0%,#000 25%,#000 72%,transparent 100%);
+  animation:credixGridDrift 24s linear infinite;
 }
-#credix-atmosphere .orb {
-  position:absolute; display:block; border-radius:50%;
-  filter:blur(2px); mix-blend-mode:screen; opacity:.48;
-  will-change:transform;
+#credix-atmosphere::after {
+  content:"";position:absolute;inset:0;opacity:.48;
+  background:linear-gradient(112deg,transparent 10%,rgba(73,164,222,.055) 32%,transparent 48%,rgba(229,185,94,.045) 70%,transparent 88%);
+  background-size:220% 100%;animation:credixAurora 18s ease-in-out infinite alternate;
 }
-#credix-atmosphere .orb-a {
-  width:260px;height:260px;left:-90px;top:18%;
-  background:radial-gradient(circle at 38% 38%,rgba(77,153,203,.17),rgba(49,100,151,.055) 42%,transparent 72%);
-  animation:credixFloatA 29s ease-in-out infinite alternate;
-}
-#credix-atmosphere .orb-b {
-  width:330px;height:330px;right:-120px;top:38%;
-  background:radial-gradient(circle at 48% 48%,rgba(231,189,99,.15),rgba(190,145,61,.045) 43%,transparent 72%);
-  animation:credixFloatB 34s ease-in-out infinite alternate;
-}
-#credix-atmosphere .orb-c {
-  width:190px;height:190px;left:48%;bottom:-105px;
-  background:radial-gradient(circle,rgba(91,174,165,.11),rgba(91,174,165,.025) 48%,transparent 72%);
-  animation:credixFloatC 25s ease-in-out infinite alternate;
-}
-#credix-atmosphere .glint {
-  position:absolute;width:3px;height:3px;border-radius:50%;
-  background:rgba(239,213,151,.8);
-  box-shadow:0 0 12px 3px rgba(231,189,99,.18);
-  animation:credixGlint 9s ease-in-out infinite alternate;
-}
-#credix-atmosphere .glint.g1{left:18%;top:23%}
-#credix-atmosphere .glint.g2{left:72%;top:18%;animation-delay:-3s}
-#credix-atmosphere .glint.g3{left:83%;top:72%;animation-delay:-6s}
-body:not(.auth) > header.top,
-body:not(.auth) > nav,
-body:not(.auth) > main { position:relative;z-index:1; }
-@keyframes credixFloatA {
-  from{transform:translate3d(0,0,0) scale(.94)}
-  to{transform:translate3d(105px,48px,0) scale(1.12)}
-}
-@keyframes credixFloatB {
-  from{transform:translate3d(0,0,0) scale(1)}
-  to{transform:translate3d(-115px,-55px,0) scale(.88)}
-}
-@keyframes credixFloatC {
-  from{transform:translate3d(-25px,0,0)}
-  to{transform:translate3d(45px,-65px,0)}
-}
-@keyframes credixGlint {
-  from{opacity:.12;transform:translate3d(0,0,0) scale(.7)}
-  to{opacity:.85;transform:translate3d(20px,-16px,0) scale(1.35)}
-}
-@media(max-width:860px){
-  #credix-atmosphere .orb-a{width:190px;height:190px}
-  #credix-atmosphere .orb-b{width:230px;height:230px}
-  #credix-atmosphere .glint{opacity:.3}
-}
-@media(prefers-reduced-motion:reduce){
-  #credix-atmosphere .orb,#credix-atmosphere .glint{animation:none!important}
-}
+#credix-atmosphere .orb {position:absolute;display:block;border-radius:50%;filter:blur(1px);mix-blend-mode:screen;will-change:transform;}
+#credix-atmosphere .orb-a {width:390px;height:390px;left:-115px;top:8%;background:radial-gradient(circle at 42% 42%,rgba(48,159,230,.28),rgba(39,111,174,.10) 42%,transparent 72%);animation:credixFloatA 19s ease-in-out infinite alternate;}
+#credix-atmosphere .orb-b {width:470px;height:470px;right:-175px;top:26%;background:radial-gradient(circle at 48% 48%,rgba(226,179,82,.23),rgba(174,126,43,.075) 44%,transparent 72%);animation:credixFloatB 23s ease-in-out infinite alternate;}
+#credix-atmosphere .orb-c {width:290px;height:290px;left:40%;bottom:-165px;background:radial-gradient(circle,rgba(55,205,190,.20),rgba(48,139,146,.055) 48%,transparent 72%);animation:credixFloatC 17s ease-in-out infinite alternate;}
+#credix-atmosphere .glint {position:absolute;width:4px;height:4px;border-radius:50%;background:#f4d58c;box-shadow:0 0 10px 3px rgba(231,189,99,.38),0 0 28px 8px rgba(70,158,210,.16);animation:credixGlint 7s ease-in-out infinite alternate;}
+#credix-atmosphere .glint.g1{left:18%;top:23%}#credix-atmosphere .glint.g2{left:72%;top:18%;animation-delay:-3s}#credix-atmosphere .glint.g3{left:83%;top:72%;animation-delay:-5s}
+#credix-atmosphere .orbit {position:absolute;width:clamp(210px,27vw,430px);height:clamp(210px,27vw,430px);border:1px solid rgba(101,181,225,.13);border-radius:50%;box-shadow:0 0 34px rgba(64,148,205,.055),inset 0 0 30px rgba(64,148,205,.035);transform:rotateX(66deg) rotateZ(-22deg);}
+#credix-atmosphere .orbit.o1{left:8%;top:16%;animation:credixOrbit 34s linear infinite}
+#credix-atmosphere .orbit.o2{right:9%;bottom:3%;width:clamp(180px,21vw,330px);height:clamp(180px,21vw,330px);border-color:rgba(226,179,82,.14);animation:credixOrbit 27s linear infinite reverse}
+#credix-atmosphere .particle {position:absolute;width:5px;height:5px;border-radius:50%;background:rgba(119,198,239,.9);box-shadow:0 0 13px 3px rgba(68,164,222,.48);animation:credixParticle 13s ease-in-out infinite alternate;}
+#credix-atmosphere .particle:nth-of-type(9){left:12%;top:68%;animation-delay:-2s}.particle:nth-of-type(10){left:28%;top:34%;animation-delay:-7s}.particle:nth-of-type(11){left:44%;top:76%;animation-delay:-4s}.particle:nth-of-type(12){left:61%;top:28%;animation-delay:-9s}.particle:nth-of-type(13){left:78%;top:48%;animation-delay:-5s}.particle:nth-of-type(14){left:91%;top:20%;animation-delay:-11s}
+body:not(.auth)>header.top,body:not(.auth)>nav,body:not(.auth)>main{position:relative;z-index:1;}
+@keyframes credixGridDrift{from{background-position:0 0,0 0}to{background-position:0 62px,62px 0}}
+@keyframes credixAurora{from{background-position:100% 0;opacity:.28}to{background-position:0 0;opacity:.62}}
+@keyframes credixFloatA{from{transform:translate3d(0,0,0) scale(.9)}to{transform:translate3d(145px,85px,0) scale(1.12)}}
+@keyframes credixFloatB{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-150px,-90px,0) scale(.88)}}
+@keyframes credixFloatC{from{transform:translate3d(-30px,0,0)}to{transform:translate3d(85px,-95px,0)}}
+@keyframes credixGlint{from{opacity:.22;transform:translate3d(0,0,0) scale(.7)}to{opacity:1;transform:translate3d(35px,-28px,0) scale(1.7)}}
+@keyframes credixOrbit{from{rotate:0deg}to{rotate:360deg}}
+@keyframes credixParticle{from{transform:translate3d(0,0,0) scale(.7);opacity:.35}to{transform:translate3d(50px,-55px,0) scale(1.5);opacity:.95}}
+/* Cartões com material translúcido, contorno luminoso e relevo. */
+.k,.cd,.sg,.w,.hero2{background:linear-gradient(145deg,rgba(23,36,53,.94),rgba(12,21,33,.96)) !important;border:1px solid rgba(126,164,201,.22) !important;box-shadow:0 3px 8px rgba(0,0,0,.26),0 16px 34px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.075),inset 0 -1px 0 rgba(0,0,0,.28) !important;}
+.k{transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease !important;}
+.k:hover,.cd:hover{transform:translateY(-4px) perspective(900px) rotateX(1deg) !important;border-color:rgba(231,189,99,.42) !important;box-shadow:0 8px 18px rgba(0,0,0,.28),0 24px 46px rgba(0,0,0,.25),0 0 22px rgba(70,145,196,.07),inset 0 1px 0 rgba(255,255,255,.1) !important;}
+.k b{ text-shadow:0 2px 12px rgba(0,0,0,.25);letter-spacing:-.025em;}
+.w{overflow:hidden !important;}th{background:rgba(30,45,64,.95) !important;}tr:hover td{background:rgba(93,151,194,.09) !important;}
+header.top{background:linear-gradient(110deg,rgba(7,15,25,.96),rgba(14,28,43,.94)) !important;backdrop-filter:blur(14px);border-bottom:1px solid rgba(122,164,199,.22) !important;}
+nav{background:rgba(10,18,29,.94) !important;backdrop-filter:blur(16px);border-right:1px solid rgba(122,164,199,.18) !important;}
+@media(max-width:860px){#credix-atmosphere .orb-a{width:250px;height:250px}#credix-atmosphere .orb-b{width:290px;height:290px}#credix-atmosphere .orbit{opacity:.55}#credix-atmosphere .particle{width:4px;height:4px}}
+@media(prefers-reduced-motion:reduce){#credix-atmosphere *{animation:none!important}.k,.cd{transition:none!important}}
 
+button:disabled{opacity:.62!important;cursor:wait!important;filter:saturate(.65)}
 </style>
 </head>
 <body>
@@ -1321,6 +1298,8 @@ function wipe(){M(`<h2>Apagar tudo?</h2><p>Clientes e empréstimos serão removi
 /* Menu mobile recolhível — navegação desktop permanece inalterada. */
 (function(){
   function setupCredixMenu(){
+    const modal=document.getElementById('m');
+    if(modal && !modal.innerHTML.trim()) modal.style.display='none';
     const nav=document.getElementById('nv');
     if(!nav || document.getElementById('credix-menu-toggle')) return;
 
@@ -1329,7 +1308,7 @@ function wipe(){M(`<h2>Apagar tudo?</h2><p>Clientes e empréstimos serão removi
       const atmosphere=document.createElement('div');
       atmosphere.id='credix-atmosphere';
       atmosphere.setAttribute('aria-hidden','true');
-      atmosphere.innerHTML='<span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span><span class="glint g1"></span><span class="glint g2"></span><span class="glint g3"></span>';
+      atmosphere.innerHTML='<span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span><span class="orbit o1"></span><span class="orbit o2"></span><span class="glint g1"></span><span class="glint g2"></span><span class="glint g3"></span><span class="particle"></span><span class="particle"></span><span class="particle"></span><span class="particle"></span><span class="particle"></span><span class="particle"></span>';
       document.body.prepend(atmosphere);
     }
 

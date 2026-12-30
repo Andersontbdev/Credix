@@ -26,10 +26,11 @@ const t={in:'Entrar',cli:'Criar sua conta',emp:'Criar conta da empresa'}[mode];
 const extra=mode=='emp'?F('Nome da empresa','an','')+F('Endereço do seu link (letras e números)','as','','text',SLUGIN):mode=='cli'?'<p class="stp">Passo 1 de 3 · Seus dados</p>'+F('Nome completo','an','')+'<div class="r">'+F('CPF (só números)','ac','')+F('Telefone com DDD','ap','','tel')+'</div>'+(COD?`<input type="hidden" id="ak" value="${esc(COD)}">`:`<details style="margin-top:8px"><summary style="cursor:pointer;color:var(--mut);font-size:13px">Tenho um código de convite</summary>${F('Código de convite','ak','')}</details>`):'';
 const links=mode=='in'?(SLUG?`<a href="#" onclick="authView('cli');return false">Sou cliente: criar minha conta</a> · `:'')+`<a href="#" onclick="authView('emp');return false">Quero usar o Credix na minha empresa</a>`:`<a href="#" onclick="authView('in');return false">Já tenho conta: entrar</a>`;
 $('#c').innerHTML=`<div style="max-width:440px;margin:24px auto">${heroHtml()}<div class="sg"><h2>${t}</h2>${extra}${F('E-mail','ae','','email')}${F('Senha (mínimo 6 caracteres)','aw','','password')}<p id="am" style="color:var(--bad)"></p><button class="b" onclick="authGo('${mode}')">${t}</button><p style="margin-top:14px;font-size:13px">${links}</p><p style="font-size:11px;color:var(--mut);margin:10px 0 0">Conectado a: ${esc(window.SB_URL||'')}</p></div></div>`}
-async function authGo(mode){const m=$('#am'),e=$('#ae').value.trim(),w=$('#aw').value;m.textContent='';
-if(!e||w.length<6){m.textContent='Informe e-mail e senha (mínimo 6 caracteres).';return}
+async function authGo(mode){const m=$('#am'),e=$('#ae')?.value.trim()||'',w=$('#aw')?.value||'',btn=document.querySelector('#c button.b');m.textContent='';
+if(!e||w.length<6){m.textContent='Informe um e-mail válido e uma senha com pelo menos 6 caracteres.';return}
+if(btn){btn.disabled=true;btn.dataset.originalText=btn.textContent;btn.textContent='Aguarde...'}
 try{
-if(mode=='in'){const r=await sb.auth.signInWithPassword({email:e,password:w});if(r.error)throw r.error;return boot()}
+if(mode=='in'){const r=await sb.auth.signInWithPassword({email:e,password:w});if(r.error)throw r.error;await boot();return}
 const pend=mode=='emp'?{t:'emp',name:$('#an').value.trim(),slug:$('#as').value}:{t:'cli',slug:SLUG,name:$('#an').value.trim(),cpf:dg($('#ac').value),phone:$('#ap').value,code:$('#ak').value.trim()};
 if(mode=='emp'&&(pend.name.length<2||pend.slug.length<3)){m.textContent='Informe o nome da empresa e um endereço com 3 letras ou mais.';return}
 if(mode=='cli'&&(!pend.name||pend.cpf.length!=11)){m.textContent='Informe seu nome e um CPF com 11 números.';return}
@@ -38,11 +39,15 @@ localStorage.setItem('cpend',JSON.stringify(pend));
 const r=await sb.auth.signUp({email:e,password:w});if(r.error)throw r.error;
 if(r.data.session)return boot();
 $('#c').innerHTML=`<div class="sg" style="max-width:440px;margin:24px auto"><h2>Confirme seu e-mail</h2><p>Enviamos um link para ${esc(e)}. Depois de confirmar, volte aqui e entre com seu e-mail e senha.</p><button class="s" onclick="authView('in')">Ir para o login</button></div>`;
-}catch(x){m.textContent=x.message==='Invalid login credentials'?'E-mail ou senha incorretos.':x.message+(/path/i.test(x.message)?' (endereço em uso: '+window.SB_URL+')':'')}}
+}catch(x){
+const msg=String(x?.message||'Não foi possível concluir. Tente novamente.');
+if(m && document.body.classList.contains('auth'))m.textContent=/invalid login credentials|invalid email or password/i.test(msg)?'E-mail ou senha incorretos. Confira os dados e tente novamente.':/email not confirmed/i.test(msg)?'Este e-mail ainda não foi confirmado. Verifique a caixa de entrada ou solicite a liberação do acesso.':msg+(/path/i.test(msg)?' (endereço em uso: '+window.SB_URL+')':'');
+}finally{const current=document.querySelector('#c button.b');if(current){current.disabled=false;current.textContent=current.dataset.originalText||current.textContent}}
+}
 async function logout(){await sb.auth.signOut();ROLE=null;TEN=null;ME=null;PM=false;CL=null;db={clients:[],loans:[],requests:[],cfg:{days:3}};await loadBrand();authView('in')}
 
 /* ---------- inicio ---------- */
-async function boot(){$('#c').innerHTML='<div class="em">Carregando...</div>';
+async function boot(){if(typeof X==='function')X();$('#c').innerHTML='<div class="em">Carregando...</div>';
 const s=await sb.auth.getSession();if(!s.data.session){await loadBrand();return authView()}
 try{await start(s.data.session.user)}catch(e){fatal(e.message||String(e))}}
 async function start(user){const sel='role,tenant_id,full_name,avatar_path';
