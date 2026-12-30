@@ -1295,6 +1295,25 @@ function wipe(){M(`<h2>Apagar tudo?</h2><p>Clientes e empréstimos serão removi
 <script src="credix.js"></script>
 
 <script>
+/* CORREÇÃO CRÍTICA: menu mobile sempre acima do conteúdo e dos gráficos. */
+@media (max-width: 860px) {
+  body:not(.auth) nav#nv {
+    position: fixed !important;
+    z-index: 10000 !important;
+    isolation: isolate !important;
+    transform: translateZ(0) !important;
+  }
+  body:not(.auth).credix-menu-open nav#nv {
+    display: grid !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+  body:not(.auth) #credix-menu-toggle {
+    z-index: 10001 !important;
+  }
+}
+
 /* Menu mobile recolhível — navegação desktop permanece inalterada. */
 (function(){
   function setupCredixMenu(){
