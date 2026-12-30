@@ -1045,6 +1045,16 @@ button.b:active,a.b:active {
   #credix-menu-toggle,nav,.k,.cd,.qa button{animation:none!important;transition:none!important}
 }
 
+
+/* CREDIX — painel mais limpo: os atalhos já estão no menu recolhível */
+@media (max-width: 860px) {
+  body:not(.auth) #c .qa,
+  body:not(.auth) #c .quick-actions,
+  body:not(.auth) #c .quickActions {
+    display: none !important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -1247,7 +1257,10 @@ function wipe(){M(`<h2>Apagar tudo?</h2><p>Clientes e empréstimos serão removi
 
     function isMobile(){return window.matchMedia('(max-width: 860px)').matches}
     function closeMenu(){
-      document.body.classList.remove('credix-menu-open');
+      /* Evita disparar o MutationObserver quando o menu já está fechado. */
+      if(document.body.classList.contains('credix-menu-open')){
+        document.body.classList.remove('credix-menu-open');
+      }
       toggle.setAttribute('aria-expanded','false');
       toggle.setAttribute('aria-label','Abrir menu de navegação');
       toggle.querySelector('.cm-icon').textContent='☰';
@@ -1277,7 +1290,7 @@ function wipe(){M(`<h2>Apagar tudo?</h2><p>Clientes e empréstimos serão removi
     function syncVisibility(){
       const auth=document.body.classList.contains('auth');
       toggle.style.display=(isMobile()&&!auth)?'flex':'none';
-      if(auth)closeMenu();
+      if(auth && document.body.classList.contains('credix-menu-open'))closeMenu();
     }
     new MutationObserver(syncVisibility).observe(document.body,{attributes:true,attributeFilter:['class']});
     window.addEventListener('resize',syncVisibility);
