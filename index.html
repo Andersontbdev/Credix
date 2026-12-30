@@ -900,6 +900,7 @@ button.s:hover, a.s:hover {
 
 
 /* ===== CREDIX: MENU MOBILE RECOLHÍVEL + PROFUNDIDADE 3D ===== */
+#credix-menu-toggle { display:none; }
 @media (max-width: 860px) {
   body:not(.auth) nav {
     display: none !important;
@@ -1046,13 +1047,89 @@ button.b:active,a.b:active {
 }
 
 
-/* CREDIX — painel mais limpo: os atalhos já estão no menu recolhível */
-@media (max-width: 860px) {
-  body:not(.auth) #c .qa,
-  body:not(.auth) #c .quick-actions,
-  body:not(.auth) #c .quickActions {
-    display: none !important;
-  }
+/* CREDIX — navegação única: remove atalhos duplicados do miolo do dashboard.
+   Desktop usa a barra lateral; mobile usa o menu suspenso. */
+body:not(.auth) #c .qa,
+body:not(.auth) #c .quick-actions,
+body:not(.auth) #c .quickActions {
+  display: none !important;
+}
+
+/* Atmosfera futurista: camadas translúcidas e movimento lento no fundo. */
+body:not(.auth) { isolation:isolate; }
+#credix-atmosphere {
+  position:fixed; inset:0; z-index:0; overflow:hidden;
+  pointer-events:none; contain:strict;
+  background:
+    radial-gradient(ellipse at 50% 110%,rgba(35,65,91,.10),transparent 48%),
+    linear-gradient(135deg,rgba(255,255,255,.012),transparent 42%);
+}
+#credix-atmosphere::before {
+  content:""; position:absolute; inset:-22%;
+  opacity:.34;
+  background-image:
+    linear-gradient(rgba(192,211,236,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(192,211,236,.035) 1px,transparent 1px);
+  background-size:58px 58px;
+  transform:perspective(650px) rotateX(58deg) scale(1.55) translateY(13%);
+  transform-origin:center bottom;
+  mask-image:linear-gradient(to bottom,transparent 4%,#000 45%,transparent 100%);
+}
+#credix-atmosphere .orb {
+  position:absolute; display:block; border-radius:50%;
+  filter:blur(2px); mix-blend-mode:screen; opacity:.48;
+  will-change:transform;
+}
+#credix-atmosphere .orb-a {
+  width:260px;height:260px;left:-90px;top:18%;
+  background:radial-gradient(circle at 38% 38%,rgba(77,153,203,.17),rgba(49,100,151,.055) 42%,transparent 72%);
+  animation:credixFloatA 29s ease-in-out infinite alternate;
+}
+#credix-atmosphere .orb-b {
+  width:330px;height:330px;right:-120px;top:38%;
+  background:radial-gradient(circle at 48% 48%,rgba(231,189,99,.15),rgba(190,145,61,.045) 43%,transparent 72%);
+  animation:credixFloatB 34s ease-in-out infinite alternate;
+}
+#credix-atmosphere .orb-c {
+  width:190px;height:190px;left:48%;bottom:-105px;
+  background:radial-gradient(circle,rgba(91,174,165,.11),rgba(91,174,165,.025) 48%,transparent 72%);
+  animation:credixFloatC 25s ease-in-out infinite alternate;
+}
+#credix-atmosphere .glint {
+  position:absolute;width:3px;height:3px;border-radius:50%;
+  background:rgba(239,213,151,.8);
+  box-shadow:0 0 12px 3px rgba(231,189,99,.18);
+  animation:credixGlint 9s ease-in-out infinite alternate;
+}
+#credix-atmosphere .glint.g1{left:18%;top:23%}
+#credix-atmosphere .glint.g2{left:72%;top:18%;animation-delay:-3s}
+#credix-atmosphere .glint.g3{left:83%;top:72%;animation-delay:-6s}
+body:not(.auth) > header.top,
+body:not(.auth) > nav,
+body:not(.auth) > main { position:relative;z-index:1; }
+@keyframes credixFloatA {
+  from{transform:translate3d(0,0,0) scale(.94)}
+  to{transform:translate3d(105px,48px,0) scale(1.12)}
+}
+@keyframes credixFloatB {
+  from{transform:translate3d(0,0,0) scale(1)}
+  to{transform:translate3d(-115px,-55px,0) scale(.88)}
+}
+@keyframes credixFloatC {
+  from{transform:translate3d(-25px,0,0)}
+  to{transform:translate3d(45px,-65px,0)}
+}
+@keyframes credixGlint {
+  from{opacity:.12;transform:translate3d(0,0,0) scale(.7)}
+  to{opacity:.85;transform:translate3d(20px,-16px,0) scale(1.35)}
+}
+@media(max-width:860px){
+  #credix-atmosphere .orb-a{width:190px;height:190px}
+  #credix-atmosphere .orb-b{width:230px;height:230px}
+  #credix-atmosphere .glint{opacity:.3}
+}
+@media(prefers-reduced-motion:reduce){
+  #credix-atmosphere .orb,#credix-atmosphere .glint{animation:none!important}
 }
 
 </style>
@@ -1246,6 +1323,16 @@ function wipe(){M(`<h2>Apagar tudo?</h2><p>Clientes e empréstimos serão removi
   function setupCredixMenu(){
     const nav=document.getElementById('nv');
     if(!nav || document.getElementById('credix-menu-toggle')) return;
+
+    /* Camada decorativa independente: não intercepta toque, clique ou rolagem. */
+    if(!document.getElementById('credix-atmosphere')){
+      const atmosphere=document.createElement('div');
+      atmosphere.id='credix-atmosphere';
+      atmosphere.setAttribute('aria-hidden','true');
+      atmosphere.innerHTML='<span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span><span class="glint g1"></span><span class="glint g2"></span><span class="glint g3"></span>';
+      document.body.prepend(atmosphere);
+    }
+
     const toggle=document.createElement('button');
     toggle.id='credix-menu-toggle';
     toggle.type='button';
