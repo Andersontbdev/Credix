@@ -1463,6 +1463,117 @@ body:not(.auth) .w {
 }
 </style>
 
+
+<style id="credix-centered-financial-motion">
+/* Gráfico financeiro centralizado: ocupa a região visual livre abaixo do cabeçalho. */
+#credix-atmosphere {
+  position:fixed !important;
+  inset:0 !important;
+  width:100vw !important;
+  height:100vh !important;
+  height:100dvh !important;
+  overflow:hidden !important;
+  z-index:0 !important;
+  pointer-events:none !important;
+}
+#credix-atmosphere .market-scene {
+  position:absolute !important;
+  inset:0 !important;
+  width:100% !important;
+  height:100% !important;
+  opacity:.92 !important;
+  overflow:visible !important;
+  transform:none !important;
+}
+/* O gráfico principal deixa de ficar preso à borda superior. */
+#credix-atmosphere .chart-group-a {
+  transform:translate(70px, 245px) scale(1.08) !important;
+  transform-origin:center center !important;
+  animation:credixChartFloatA 13s ease-in-out infinite alternate !important;
+}
+#credix-atmosphere .chart-group-b {
+  transform:translate(235px, 385px) scale(.82) !important;
+  transform-origin:center center !important;
+  animation:credixChartFloatB 17s ease-in-out infinite alternate !important;
+}
+#credix-atmosphere .chart-line {
+  stroke-dasharray:1800 1800 !important;
+  animation:credixLineReveal 7.5s ease-in-out infinite alternate !important;
+}
+#credix-atmosphere .chart-line.gold {
+  animation-duration:10s !important;
+  animation-delay:-3s !important;
+}
+#credix-atmosphere .volume {
+  animation:credixVolume 2.7s ease-in-out infinite alternate !important;
+}
+#credix-atmosphere .market-dot {
+  animation:credixDotPulse 2.3s ease-in-out infinite alternate !important;
+}
+#credix-atmosphere::before {
+  animation:credixMarketGrid 20s linear infinite !important;
+}
+#credix-atmosphere::after {
+  animation:credixMarketScan 14s ease-in-out infinite !important;
+}
+
+/* Desktop: gráfico amplo, centralizado na área de trabalho e abaixo do cabeçalho. */
+@media (min-width:861px) {
+  #credix-atmosphere .chart-group-a {
+    transform:translate(95px, 225px) scale(1.12) !important;
+  }
+  #credix-atmosphere .chart-group-b {
+    transform:translate(300px, 390px) scale(.86) !important;
+  }
+}
+
+/* Mobile: recentraliza o gráfico no espaço útil, amplia e mantém a animação. */
+@media (max-width:860px) {
+  #credix-atmosphere .market-scene {
+    opacity:.88 !important;
+  }
+  #credix-atmosphere .chart-group-a {
+    transform:translate(-115px, 205px) scale(1.03) !important;
+    animation:credixChartFloatA 12s ease-in-out infinite alternate !important;
+  }
+  #credix-atmosphere .chart-group-b {
+    transform:translate(-35px, 410px) scale(.70) !important;
+    animation:credixChartFloatB 15s ease-in-out infinite alternate !important;
+  }
+  #credix-atmosphere .chart-line {
+    stroke-width:4 !important;
+    animation:credixLineReveal 8s ease-in-out infinite alternate !important;
+  }
+  #credix-atmosphere .chart-line.gold {
+    stroke-width:2.8 !important;
+    animation-duration:10s !important;
+  }
+  #credix-atmosphere .candle { opacity:1 !important; }
+  #credix-atmosphere .volume {
+    opacity:.4 !important;
+    animation:credixVolume 2.5s ease-in-out infinite alternate !important;
+  }
+}
+
+/* Respeita a preferência de movimento reduzido, mantendo apenas brilho discreto. */
+@media (prefers-reduced-motion:reduce) {
+  #credix-atmosphere .chart-group-a,
+  #credix-atmosphere .chart-group-b,
+  #credix-atmosphere::before,
+  #credix-atmosphere::after {
+    animation:none !important;
+  }
+  #credix-atmosphere .chart-line {
+    stroke-dashoffset:0 !important;
+    animation:none !important;
+  }
+  #credix-atmosphere .market-dot,
+  #credix-atmosphere .volume {
+    animation:none !important;
+  }
+}
+</style>
+
 </head>
 <body>
 <header class="top"><div class="lg"><span class="mk">C</span><div><h1>Credix</h1><small>Gestão de empréstimos</small></div></div><div class="ac" style="align-items:center"><button class="s" id="inst" onclick="instalar()" style="display:none">Instalar app</button><button class="s" id="lo" onclick="logout()" style="display:none">Sair</button><button class="bellb" onclick="go('a')" aria-label="Ver alertas de vencimento">🔔<span id="bell"></span></button></div></header>
