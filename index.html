@@ -579,7 +579,9 @@ button.s,a.s{min-height:42px;color:#f1f4f7;background:#202936;border-color:#4653
 #login-container h2{color:#f7f8fa}
 #login-container>input{background:#141c27;color:#f7f8fa;border-color:#465467}
 #login-container>input::placeholder{color:#b9c3cf}
+/* Mantém o modal fechado por padrão; a função M() o abre via estilo inline. */
 #m{
+  display:none;
   position:fixed;inset:0;z-index:100;
   display:flex;align-items:center;justify-content:center;
   padding:calc(12px + var(--safe-top)) 12px calc(12px + var(--safe-bottom));
