@@ -1,0 +1,19 @@
+{
+  "name": "credix-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplicativo Android do Credix usando Capacitor",
+  "scripts": {
+    "prepare:web": "node scripts/prepare-web.mjs",
+    "android:sync": "npm run prepare:web && npx cap sync android",
+    "android:add": "npx cap add android",
+    "android:build": "npm run prepare:web && (test -d android || npx cap add android) && npx cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "7.4.3",
+    "@capacitor/core": "7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.4.3"
+  }
+}
