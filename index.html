@@ -1715,6 +1715,21 @@ body:not(.auth) .w {
 }
 </style>
 
+
+<style id="credix-overdue-visual-priority">
+@keyframes credixOverduePulse {
+  0%,100% { box-shadow:0 0 0 0 rgba(255,76,96,.08); background-color:rgba(150,28,48,.10); }
+  50% { box-shadow:0 0 0 3px rgba(255,76,96,.14); background-color:rgba(190,35,58,.19); }
+}
+.credix-overdue-row td { border-top:1px solid rgba(255,85,105,.18) !important; border-bottom:1px solid rgba(255,85,105,.18) !important; }
+.credix-overdue-row td:first-child { border-left:2px solid #ef5267 !important; }
+.credix-overdue-pulse { color:#fff !important; border-color:#f15a70 !important; background:rgba(170,30,52,.25); animation:credixOverduePulse 1.8s ease-in-out infinite; }
+.credix-overdue-row:hover td { background-color:rgba(190,35,58,.12) !important; }
+@media(prefers-reduced-motion:reduce) {
+  .credix-overdue-pulse { animation:none !important; }
+}
+</style>
+
 </head>
 <body>
 <header class="top"><div class="lg"><span class="mk">C</span><div><h1>Credix</h1><small>Gestão de empréstimos</small></div></div><div class="ac" style="align-items:center"><button class="s" id="inst" onclick="instalar()" style="display:none">Instalar app</button><button class="s" id="lo" onclick="logout()" style="display:none">Sair</button><button class="bellb" onclick="go('a')" aria-label="Ver alertas de vencimento">🔔<span id="bell"></span></button></div></header>
@@ -1764,7 +1779,7 @@ return`${banner()}${rqBanner()}${licBanner()}<div class="g">${k('Capital na rua'
 <div class="bar"><h2>Vencidas e a vencer em 7 dias</h2></div>
 <div class="w">${up.length?`<table><tr><th>Cliente</th><th>Parcela</th><th>Vencimento</th><th>Valor + encargos</th><th></th></tr>${up.map(({l,p})=>{const v=rem(p)+late(l,p),c=cl(l.cid),at=p.due<today();
 const msg=`Olá ${c.name}, tudo bem? Passando para lembrar da parcela ${p.n}/${l.parcels.length}, ${at?'vencida':'com vencimento'} em ${D(p.due)}, no valor de ${R(v)}.`;
-return`<tr><td>${esc(c.name)}</td><td>${p.n}/${l.parcels.length}</td><td style="color:${at?'var(--bad)':'inherit'}">${D(p.due)}${at?' (atrasada)':''}</td><td>${R(v)}</td><td class="ac"><button class="s" onclick="payForm('${l.id}',${p.n})">Receber</button>${c.phone?`<a class="s" target="_blank" rel="noopener" href="${wa(c,msg)}">Cobrar no WhatsApp</a>`:''}</td></tr>`}).join('')}</table>`:'<div class="em">Nenhuma parcela vencendo. Cadastre um empréstimo para começar.</div>'}</div>`}
+return`<tr class="${at?'credix-overdue-row':''}"><td>${esc(c.name)}</td><td>${p.n}/${l.parcels.length}</td><td style="color:${at?'var(--bad)':'inherit'}">${D(p.due)}${at?' (atrasada)':''}</td><td>${R(v)}</td><td class="ac"><button class="s" onclick="payForm('${l.id}',${p.n})">Receber</button>${c.phone?`<a class="s" target="_blank" rel="noopener" href="${wa(c,msg)}">Cobrar no WhatsApp</a>`:''}</td></tr>`}).join('')}</table>`:'<div class="em">Nenhuma parcela vencendo. Cadastre um empréstimo para começar.</div>'}</div>`}
 
 function vClientes(){return`<div class="bar"><h2>Clientes</h2><button class="b" onclick="clientForm()">Novo cliente</button></div>
 <div class="w">${db.clients.length?`<table><tr><th>Nome</th><th>Telefone</th><th>CPF</th><th>Empréstimos</th><th>Saldo devedor</th><th></th></tr>${db.clients.map(c=>{const ls=db.loans.filter(l=>l.cid==c.id);const s=ls.reduce((a,l)=>a+l.parcels.reduce((b,p)=>b+rem(p),0),0);
@@ -1817,10 +1832,10 @@ return`<div class="al ${n?'bad':'wn'}" role="button" tabindex="0" onclick="go('a
 function arow({l,p},k){const c=cl(l.cid),v=rem(p)+late(l,p),d=Math.round((new Date(p.due)-new Date(today()))/864e5);
 const w=k=='late'?`${-d} dia(s) de atraso`:k=='today'?'vence hoje':d==1?'vence amanhã':`vence em ${d} dias`;
 const msg=cobMsg(c,l,p,k,v);
-return`<tr><td><b>${esc(c.name)}</b><br><small style="color:var(--mut)">Parcela ${p.n}/${l.parcels.length} · ${D(p.due)}</small></td><td><span class="t ${k=='late'?'at':k=='today'?'wn':'ok'}">${w}</span></td><td>${R(v)}</td><td class="ac"><button class="s" onclick="payForm('${l.id}',${p.n})">Receber</button>${c.phone?`<a class="s" target="_blank" rel="noopener" href="${wa(c,msg)}">Cobrar no WhatsApp</a>`:''}</td></tr>`}
+return`<tr class="${k=='late'?'credix-overdue-row':''}"><td><b>${esc(c.name)}</b><br><small style="color:var(--mut)">Parcela ${p.n}/${l.parcels.length} · ${D(p.due)}</small></td><td><span class="t ${k=='late'?'at':k=='today'?'wn':'ok'} ${k=='late'?'credix-overdue-pulse':''}">${w}</span></td><td>${R(v)}</td><td class="ac"><button class="s" onclick="payForm('${l.id}',${p.n})">Receber</button>${c.phone?`<a class="s" target="_blank" rel="noopener" href="${wa(c,msg)}">Cobrar no WhatsApp</a>`:''}</td></tr>`}
 function vAlertas(){const a=alerts(),sec=(t,k,c)=>a[k].length?`<div class="bar"><h2>${t} <span class="t ${c}">${a[k].length}</span></h2></div><div class="w"><table>${a[k].map(i=>arow(i,k)).join('')}</table></div><div style="height:16px"></div>`:'';
 const all=sec('Atrasadas','late','at')+sec('Vencem hoje','today','wn')+sec(`Próximos ${AD()} dias`,'soon','ok');
-return`<div class="bar"><h2>Alertas de vencimento</h2><div><label for="ad" style="display:inline;margin-right:6px">Avisar com</label><select id="ad" style="width:auto;display:inline-block" onchange="localStorage.setItem('cdays',this.value);db.cfg.days=+this.value;render()">${[1,2,3,5,7].map(d=>`<option value="${d}" ${d==AD()?'selected':''}>${d} dia${d>1?'s':''} de antecedência</option>`).join('')}</select></div></div>${all||`<div class="w"><div class="em">Tudo em dia. Nenhuma parcela atrasada ou vencendo nos próximos ${AD()} dias.</div></div>`}`}
+return`<div class="bar"><div><h2>Alertas de vencimento</h2><small style="color:var(--mut)">${a.late.length} atrasada(s) · ${a.today.length} vence(m) hoje · ${a.soon.length} próxima(s)</small></div><div><label for="ad" style="display:inline;margin-right:6px">Avisar com</label><select id="ad" style="width:auto;display:inline-block" onchange="localStorage.setItem('cdays',this.value);db.cfg.days=+this.value;render()">${[1,2,3,5,7].map(d=>`<option value="${d}" ${d==AD()?'selected':''}>${d} dia${d>1?'s':''} de antecedência</option>`).join('')}</select></div></div>${all||`<div class="w"><div class="em">Tudo em dia. Nenhuma parcela atrasada ou vencendo nos próximos ${AD()} dias.</div></div>`}`}
 let PM=false,CL=null;
 const dg=s=>String(s||'').replace(/\D/g,'');
 const pinOf=c=>{if(!c.pin){c.pin=String(Math.floor(1e5+Math.random()*9e5));save()}return c.pin};
