@@ -1694,6 +1694,25 @@ body:not(.auth) .w {
 }
 </style>
 
+
+<style id="credix-live-candle-effects">
+#credix-atmosphere { overflow:hidden !important; }
+#credix-live-candles {
+  position:absolute !important;
+  inset:0 !important;
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  z-index:3 !important;
+  opacity:.96 !important;
+  pointer-events:none !important;
+  mix-blend-mode:screen;
+}
+@media (max-width:860px) {
+  #credix-live-candles { opacity:.9 !important; }
+}
+</style>
+
 </head>
 <body>
 <header class="top"><div class="lg"><span class="mk">C</span><div><h1>Credix</h1><small>Gestão de empréstimos</small></div></div><div class="ac" style="align-items:center"><button class="s" id="inst" onclick="instalar()" style="display:none">Instalar app</button><button class="s" id="lo" onclick="logout()" style="display:none">Sair</button><button class="bellb" onclick="go('a')" aria-label="Ver alertas de vencimento">🔔<span id="bell"></span></button></div></header>
@@ -1925,8 +1944,199 @@ function wipe(){M(`<h2>Apagar tudo?</h2><p>Clientes e empréstimos serão removi
             <g class="candle down"><path d="M130 165V245 M122 185H138V225H122Z"/><path d="M290 125V205 M282 145H298V185H282Z"/><path d="M450 75V155 M442 95H458V135H442Z"/><path d="M530 55V130 M522 70H538V115H522Z"/></g>
             <circle class="market-dot d2" cx="930" cy="30" r="5"/>
           </g>
-        </svg>`;
+        </svg><canvas id="credix-live-candles" aria-hidden="true"></canvas>`;
+
       document.body.prepend(atmosphere);
+
+      /* Motor de candles neon: candles dinâmicos, fluxo de preço e descargas elétricas. */
+      (function startCredixLiveCandles(){
+        const canvas=document.getElementById('credix-live-candles');
+        if(!canvas || canvas.dataset.running==='1') return;
+        canvas.dataset.running='1';
+        const ctx=canvas.getContext('2d',{alpha:true});
+        if(!ctx) return;
+
+        let W=0,H=0,DPR=1,last=0,acc=0,boltClock=0;
+        let candles=[],sparks=[],bolts=[];
+        let seed=0;
+        const rand=(a,b)=>a+Math.random()*(b-a);
+        const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+        function resize(){
+          const r=canvas.getBoundingClientRect();
+          W=Math.max(1,window.innerWidth);
+          H=Math.max(1,window.innerHeight);
+          DPR=Math.min(window.devicePixelRatio||1,1.6);
+          canvas.width=Math.round(W*DPR);
+          canvas.height=Math.round(H*DPR);
+          canvas.style.width='100%';
+          canvas.style.height='100%';
+          ctx.setTransform(DPR,0,0,DPR,0,0);
+          const mobile=W<=860;
+          const count=mobile?24:42;
+          const center=H*.56;
+          const range=Math.min(H*.23, mobile?145:205);
+          candles=[];
+          let price=center+rand(-range*.35,range*.35);
+          for(let i=0;i<count;i++){
+            const open=price;
+            price+=rand(-range*.16,range*.16);
+            const close=price;
+            candles.push({
+              o:open,c:close,
+              h:Math.min(open,close)-rand(5,range*.12),
+              l:Math.max(open,close)+rand(5,range*.12),
+              phase:rand(0,Math.PI*2),
+              glow:rand(.55,1)
+            });
+          }
+          seed=price;
+        }
+        function chartBounds(){
+          const mobile=W<=860;
+          const width=W*(mobile?.92:.78);
+          return {x:(W-width)/2,y:H*(mobile?.56:.55),w:width,h:Math.min(H*(mobile?.31:.34),mobile?245:310)};
+        }
+        function nextCandle(){
+          const prev=candles[candles.length-1].c;
+          const move=rand(-1,1)*(W<=860?20:27)+Math.sin(Date.now()/1600)*5;
+          const open=prev,close=clamp(prev+move, H*.29,H*.78);
+          candles.push({o:open,c:close,h:Math.min(open,close)-rand(5,23),l:Math.max(open,close)+rand(5,23),phase:rand(0,6.28),glow:rand(.65,1)});
+          candles.shift();
+          if(Math.random()<.72) makeBolt(candles.length-1);
+        }
+        function makeBolt(index){
+          const b=chartBounds(),step=b.w/candles.length;
+          const c=candles[index],x=b.x+(index+.5)*step;
+          const y=c.h;
+          const dir=Math.random()<.5?-1:1;
+          const points=[{x,y}];
+          let px=x,py=y;
+          const length=rand(45,125);
+          for(let k=0;k<7;k++){
+            px+=dir*rand(8,22); py+=rand(5, length/7);
+            points.push({x:px,y:py});
+          }
+          bolts.push({points,life:1,decay:rand(.025,.045),gold:Math.random()<.22});
+          if(bolts.length>12)bolts.shift();
+          for(let k=0;k<5;k++){
+            sparks.push({x,y,vx:rand(-2.5,2.5),vy:rand(-3,2),life:1,gold:Math.random()<.25});
+          }
+        }
+        function drawGrid(b){
+          ctx.save();
+          ctx.lineWidth=1;
+          for(let i=0;i<=6;i++){
+            const y=b.y-b.h*.55+i*b.h*.27;
+            ctx.strokeStyle='rgba(105,173,215,.10)';
+            ctx.beginPath();ctx.moveTo(b.x-20,y);ctx.lineTo(b.x+b.w+20,y);ctx.stroke();
+          }
+          for(let i=0;i<=10;i++){
+            const x=b.x+i*b.w/10;
+            ctx.strokeStyle='rgba(105,173,215,.07)';
+            ctx.beginPath();ctx.moveTo(x,b.y-b.h*.62);ctx.lineTo(x,b.y+b.h*.64);ctx.stroke();
+          }
+          ctx.restore();
+        }
+        function drawCandle(c,x,step,t){
+          const rising=c.c<c.o;
+          const color=rising?'#45f5c4':'#ff4f9a';
+          const glow=rising?'rgba(41,255,203,.95)':'rgba(255,55,145,.95)';
+          const bodyTop=Math.min(c.o,c.c),bodyBottom=Math.max(c.o,c.c);
+          const bodyH=Math.max(4,bodyBottom-bodyTop);
+          const width=Math.max(4,Math.min(W<=860?9:13,step*.48));
+          const pulse=.72+.28*Math.sin(t*.003+c.phase);
+          ctx.save();
+          ctx.shadowColor=glow;
+          ctx.shadowBlur=(W<=860?10:15)*pulse;
+          ctx.strokeStyle=color;
+          ctx.lineWidth=1.6;
+          ctx.beginPath();ctx.moveTo(x,c.h);ctx.lineTo(x,c.l);ctx.stroke();
+          const grad=ctx.createLinearGradient(x-width/2,bodyTop,x+width/2,bodyBottom+1);
+          if(rising){grad.addColorStop(0,'rgba(76,255,213,.95)');grad.addColorStop(1,'rgba(13,164,207,.55)')}
+          else{grad.addColorStop(0,'rgba(255,105,171,.95)');grad.addColorStop(1,'rgba(169,42,108,.62)')}
+          ctx.fillStyle=grad;
+          ctx.strokeStyle=color;
+          ctx.lineWidth=1.25;
+          ctx.fillRect(x-width/2,bodyTop,width,bodyH);
+          ctx.strokeRect(x-width/2,bodyTop,width,bodyH);
+          ctx.restore();
+        }
+        function drawLightning(t){
+          bolts.forEach(b=>{
+            const color=b.gold?'#ffd36a':'#5eeaff';
+            ctx.save();
+            ctx.globalAlpha=clamp(b.life,0,1);
+            ctx.lineJoin='round';ctx.lineCap='round';
+            ctx.shadowColor=color;ctx.shadowBlur=20;
+            ctx.strokeStyle=color;ctx.lineWidth=b.gold?2:2.3;
+            ctx.beginPath();
+            b.points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+            ctx.stroke();
+            ctx.strokeStyle=b.gold?'rgba(255,240,185,.9)':'rgba(225,255,255,.95)';
+            ctx.lineWidth=.7;ctx.shadowBlur=7;ctx.stroke();
+            ctx.restore();
+            b.life-=b.decay;
+          });
+          bolts=bolts.filter(b=>b.life>0);
+          sparks.forEach(s=>{
+            ctx.save();ctx.globalAlpha=s.life;
+            ctx.fillStyle=s.gold?'#ffe08a':'#b9fbff';
+            ctx.shadowColor=s.gold?'#ffbd4a':'#3eeaff';ctx.shadowBlur=12;
+            ctx.beginPath();ctx.arc(s.x,s.y,rand(1,2.4),0,Math.PI*2);ctx.fill();
+            ctx.restore();
+            s.x+=s.vx;s.y+=s.vy;s.vy+=.035;s.life-=.025;
+          });
+          sparks=sparks.filter(s=>s.life>0);
+        }
+        function draw(t){
+          ctx.clearRect(0,0,W,H);
+          const b=chartBounds(),step=b.w/candles.length;
+          drawGrid(b);
+          /* Linha de preço viva, com rastro de energia. */
+          ctx.save();
+          ctx.beginPath();
+          candles.forEach((c,i)=>{
+            const x=b.x+(i+.5)*step;
+            if(i===0)ctx.moveTo(x,c.c);else ctx.lineTo(x,c.c);
+          });
+          ctx.strokeStyle='rgba(43,210,255,.42)';ctx.lineWidth=1.5;
+          ctx.shadowColor='#13cfff';ctx.shadowBlur=14;ctx.stroke();
+          ctx.restore();
+          candles.forEach((c,i)=>drawCandle(c,b.x+(i+.5)*step,step,t));
+          const lastC=candles[candles.length-1];
+          const lx=b.x+(candles.length-.5)*step;
+          ctx.save();
+          ctx.strokeStyle='rgba(83,238,255,.55)';ctx.setLineDash([5,7]);
+          ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x+b.w,b.y);ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle='#c7fbff';ctx.shadowColor='#35eaff';ctx.shadowBlur=20;
+          ctx.beginPath();ctx.arc(lx,lastC.c,3.2+Math.sin(t*.008)*1.2,0,Math.PI*2);ctx.fill();
+          ctx.restore();
+          drawLightning(t);
+          /* Pequenos impulsos de energia atravessam os candles. */
+          for(let n=0;n<3;n++){
+            const x=b.x+((t*.035+n*b.w/3)%(b.w));
+            const y=b.y-b.h*.55+Math.sin(t*.0015+n*2)*b.h*.22;
+            ctx.save();ctx.globalAlpha=.42;ctx.fillStyle=n===1?'#ffd36a':'#55eaff';
+            ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=18;
+            ctx.beginPath();ctx.arc(x,y,2.2,0,Math.PI*2);ctx.fill();ctx.restore();
+          }
+        }
+        function frame(t){
+          if(!document.body.contains(canvas))return;
+          if(!last)last=t;
+          const dt=Math.min(50,t-last);last=t;acc+=dt;boltClock+=dt;
+          if(acc>780){nextCandle();acc=0}
+          if(boltClock>1450){makeBolt(Math.floor(rand(4,candles.length-3)));boltClock=0}
+          if(!document.hidden)draw(t);
+          requestAnimationFrame(frame);
+        }
+        resize();
+        window.addEventListener('resize',resize,{passive:true});
+        document.addEventListener('visibilitychange',()=>{last=0});
+        requestAnimationFrame(frame);
+      })();
     }
 
     let toggle=document.getElementById('credix-menu-toggle');
@@ -2024,4 +2234,3 @@ function wipe(){M(`<h2>Apagar tudo?</h2><p>Clientes e empréstimos serão removi
 
 </body>
 </html>
-
